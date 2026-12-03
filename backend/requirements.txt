@@ -1,1 +1,3 @@
 # DI
+fastapi
+uvicorn
