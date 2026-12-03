@@ -64,9 +64,22 @@ class Question(BaseModel):
 
 @app.post("/chat")
 def chat(data: Question):
+    match = CAPITALS_QUESTION.fullmatch(data.question.strip())
+    if match:
+        country = match.group(1)
+        return {"answer": f"{CAPITALS[country]} 입니다."}
+
+    match = PLANET_QUESTION.fullmatch(data.question.strip())
+    if match:
+        country = match.group(1)
+        return {"answer": f"{PLANETS[country]} 입니다."}
+
     match = CURRENCIES_QUESTION.fullmatch(data.question.strip())
     if match:
         country = match.group(1)
         return {"answer": f"{CURRENCIES[country]} 입니다."}
 
     return {"answer": "해당 정보가 없습니다."}
+
+
+
