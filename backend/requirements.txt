@@ -1,0 +1,5 @@
+# DI
+fastapi
+uvicorn
+httpx
+python-dotenv
