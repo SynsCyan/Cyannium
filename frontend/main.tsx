@@ -1,90 +1,76 @@
 // 메인 TSX
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Home, Search, User } from "lucide-react";
 import "./index.css";
 import Chat from "./Chat";
 import LoginPage from "./LoginForm";
+import MailModal from "./MailModal";
+import Navbar from "./Navbar";
 
-type Page = "home" | "login" | "chat";
+type Page = "home" | "login" | "chat" | "titanic";
 
 function App() {
   const [page, setPage] = useState<Page>("home");
-
-  if (page === "login") {
-    return (
-      <LoginPage
-        onLoginSuccess={() => setPage("chat")}
-        onBack={() => setPage("home")}
-      />
-    );
-  }
-
-  if (page === "chat") {
-    return (
-      <main style={{ display: "flex", flexDirection: "column", height: "calc(100dvh - 16px)", maxWidth: 760, marginInline: "auto", paddingInline: 12, boxSizing: "border-box", fontFamily: "system-ui, sans-serif" }}>
-        <h1>CyanNium</h1>
-        <Chat />
-      </main>
-    );
-  }
+  const [mailModalOpen, setMailModalOpen] = useState(false);
 
   return (
-    <div className="bg-background text-foreground flex min-h-svh flex-col">
-      <header className="border-border border-b">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
-          <button
-            type="button"
-            aria-label="홈"
-            onClick={() => setPage("home")}
-            className="hover:bg-muted inline-flex size-9 items-center justify-center rounded-md transition-colors"
-          >
-            <Home className="size-5" strokeWidth={1.75} /> CyanNium
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="검색"
-              className="hover:bg-muted inline-flex size-9 items-center justify-center rounded-md transition-colors"
-            >
-              <Search className="size-5" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              aria-label="로그인"
-              onClick={() => setPage("login")}
-              className="hover:bg-muted inline-flex size-9 items-center justify-center rounded-md transition-colors"
-            >
-              <User className="size-5" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
-      </header>
+    <div
+      className={
+        page === "chat"
+          ? "bg-background text-foreground flex h-svh flex-col"
+          : "bg-background text-foreground flex min-h-svh flex-col"
+      }
+    >
+      <Navbar
+        onHome={() => setPage("home")}
+        onTitanic={() => setPage("titanic")}
+        onLogin={() => setPage("login")}
+        onOpenMail={() => setMailModalOpen(true)}
+      />
 
-      <main className="flex flex-1 flex-col px-6 py-8">
-        <div className="border-border mx-auto w-full max-w-5xl flex-1 border p-6">
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <h4 style={{ margin: 0 }}>Quiz 01. 타이타닉호에 탄 승객은 총 몇 명인가요?</h4>
+      {page === "login" && <LoginPage onLoginSuccess={() => setPage("chat")} />}
 
-            <button
-              type="button"
-              style={{
-                background: "transparent",
-                border: "1px solid currentColor",
-                color: "inherit",
-                padding: "4px 8px",
-                whiteSpace: "nowrap",
-                cursor: "pointer",
-              }}
-            >
-              정답 확인
-            </button>
-          </div>
-        </div>
-      </main>
+      {page === "chat" && (
+        <main className="mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col px-3 pb-2 font-sans">
+          <h1 className="py-2 text-2xl font-bold">CyanNium</h1>
+          <Chat />
+        </main>
+      )}
 
+      {page === "titanic" && <main className="flex-1" />}
 
-      <footer className="border-border h-16 border-t" />
+      {page === "home" && (
+        <>
+          <main className="flex flex-1 flex-col px-6 py-8">
+            <div className="border-border mx-auto w-full max-w-5xl flex-1 border p-6">
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <h4 style={{ margin: 0 }}>Quiz 01. 타이타닉호에 탄 승객은 총 몇 명인가요?</h4>
+
+                <button
+                  type="button"
+                  style={{
+                    background: "transparent",
+                    border: "1px solid currentColor",
+                    color: "inherit",
+                    padding: "4px 8px",
+                    whiteSpace: "nowrap",
+                    cursor: "pointer",
+                  }}
+                >
+                  정답 확인
+                </button>
+              </div>
+            </div>
+          </main>
+
+          <footer className="border-border h-16 border-t" />
+        </>
+      )}
+
+      <MailModal
+        open={mailModalOpen}
+        onClose={() => setMailModalOpen(false)}
+      />
     </div>
   );
 }

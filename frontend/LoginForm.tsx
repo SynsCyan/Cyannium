@@ -34,7 +34,7 @@ export default function LoginPage({ onLoginSuccess, onBack }: LoginPageProps) {
   }
 
   return (
-    <div className="bg-background relative flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+    <div className="bg-background relative flex flex-1 flex-col items-center justify-center gap-6 p-6 md:p-10">
       {onBack && (
         <button
           type="button"

@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
@@ -129,6 +129,55 @@ async def login(data: LoginRequest):
         raise HTTPException(status_code=401, detail="이메일 인증이 완료되지 않았습니다.")
 
     raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
+
+
+RECIPIENT_EMAIL = "synscyan@gmail.com"
+ALLOWED_MAIL_EXTENSIONS = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".bmp",
+    ".svg",
+    ".pdf",
+    ".txt",
+    ".doc",
+    ".docx",
+    ".hwp",
+    ".hwpx",
+}
+
+
+@app.post("/send-mail")
+async def send_mail(
+    reply_email: str = Form(...),
+    content: str = Form(...),
+    files: list[UploadFile] = File(default_factory=list),
+):
+    sender = reply_email.strip()
+    body = content.strip()
+    if not sender or not body:
+        raise HTTPException(status_code=400, detail="회신받을 이메일과 내용을 입력해 주세요.")
+
+    if len(files) > 3:
+        raise HTTPException(status_code=400, detail="첨부파일은 최대 3개까지 첨부할 수 있습니다.")
+
+    attached_names: list[str] = []
+    for upload in files:
+        filename = upload.filename or ""
+        ext = Path(filename).suffix.lower()
+        if ext not in ALLOWED_MAIL_EXTENSIONS:
+            raise HTTPException(status_code=400, detail="지원하지 않는 첨부파일 형식입니다.")
+        attached_names.append(filename)
+
+    print(
+        f"[MAIL] to={RECIPIENT_EMAIL}, reply_to={sender}, "
+        f"files={attached_names}, time={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}, "
+        f"content={body!r}"
+    )
+
+    return {"ok": True, "message": "메일이 전송되었습니다."}
 
 
 @app.post("/chat")
