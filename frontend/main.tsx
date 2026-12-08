@@ -1,17 +1,27 @@
 // 메인 TSX
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import Chat from "./Chat";
 import LoginPage from "./LoginForm";
 import MailModal from "./MailModal";
 import Navbar from "./Navbar";
+import TitanicPage from "./TitanicPage";
 
 type Page = "home" | "login" | "chat" | "titanic";
+type Theme = "light" | "dark";
 
 function App() {
   const [page, setPage] = useState<Page>("home");
   const [mailModalOpen, setMailModalOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(() =>
+    localStorage.getItem("theme") === "dark" ? "dark" : "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   return (
     <div
@@ -22,6 +32,10 @@ function App() {
       }
     >
       <Navbar
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((previous) => (previous === "dark" ? "light" : "dark"))
+        }
         onHome={() => setPage("home")}
         onTitanic={() => setPage("titanic")}
         onLogin={() => setPage("login")}
@@ -37,30 +51,12 @@ function App() {
         </main>
       )}
 
-      {page === "titanic" && <main className="flex-1" />}
+      {page === "titanic" && <TitanicPage />}
 
       {page === "home" && (
         <>
           <main className="flex flex-1 flex-col px-6 py-8">
-            <div className="border-border mx-auto w-full max-w-5xl flex-1 border p-6">
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h4 style={{ margin: 0 }}>Quiz 01. 타이타닉호에 탄 승객은 총 몇 명인가요?</h4>
-
-                <button
-                  type="button"
-                  style={{
-                    background: "transparent",
-                    border: "1px solid currentColor",
-                    color: "inherit",
-                    padding: "4px 8px",
-                    whiteSpace: "nowrap",
-                    cursor: "pointer",
-                  }}
-                >
-                  정답 확인
-                </button>
-              </div>
-            </div>
+            <div className="border-border mx-auto w-full max-w-5xl flex-1 border" />
           </main>
 
           <footer className="border-border h-16 border-t" />

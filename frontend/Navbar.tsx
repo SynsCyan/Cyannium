@@ -343,6 +343,8 @@ function IconTooltip({ label }: { label: string }) {
 }
 
 type NavbarProps = {
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
   onHome: () => void;
   onTitanic: () => void;
   onLogin: () => void;
@@ -350,6 +352,8 @@ type NavbarProps = {
 };
 
 export default function Navbar({
+  theme,
+  onToggleTheme,
   onHome,
   onTitanic,
   onLogin,
@@ -407,7 +411,7 @@ export default function Navbar({
             <img
               src={shipIcon}
               alt="타이타닉 선박 아이콘"
-              className="size-6 object-contain"
+              className="size-6 object-contain dark:invert"
             />
             <span>타이타닉</span>
             <IconTooltip label="타이타닉" />
@@ -415,6 +419,38 @@ export default function Navbar({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={theme === "dark" ? "라이트 모드" : "다크 모드"}
+            onClick={onToggleTheme}
+            className="group hover:bg-muted relative inline-flex size-9 items-center justify-center rounded-md transition-colors"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <defs>
+                <clipPath id="theme-half-clip">
+                  <path d="M12 3a9 9 0 0 1 0 18Z" />
+                </clipPath>
+              </defs>
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v18" />
+              <g clipPath="url(#theme-half-clip)">
+                <path d="M12 8.5 17.5 3" />
+                <path d="M12 13.5 21 4.5" />
+                <path d="M12 18.5 21 9.5" />
+                <path d="M14 21.5 21 14.5" />
+              </g>
+            </svg>
+            <IconTooltip label={theme === "dark" ? "라이트 모드" : "다크 모드"} />
+          </button>
           <button
             type="button"
             aria-label="검색"
