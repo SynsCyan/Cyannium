@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import shipIcon from "./assets/ship-icon.png";
 import titanicHero from "./assets/titanic-hero.jpg";
 import { Button } from "@/components/ui/button";
@@ -12,11 +12,16 @@ const PIPELINE_STEPS = [
   "4. 생존 예측",
 ];
 
-const SUMMARY_STATS = [
-  { label: "학습 데이터", value: "891명" },
-  { label: "테스트 데이터", value: "418명" },
-  { label: "학습 데이터 생존자", value: "342명" },
-  { label: "학습 데이터 생존율", value: "38.4%" },
+type SummaryStat = {
+  label: string;
+  value: string | number;
+};
+
+const INITIAL_SUMMARY_STATS: SummaryStat[] = [
+  { label: "학습 데이터", value: 0 },
+  { label: "테스트 데이터", value: 0 },
+  { label: "학습 데이터 생존자", value: 0 },
+  { label: "학습 데이터 생존율", value: 0 },
 ];
 
 const MODEL_METRICS = [
@@ -45,10 +50,36 @@ function predictDummySurvival(
 }
 
 export default function TitanicPage() {
+  const [summaryStats, setSummaryStats] = useState<SummaryStat[]>(
+    INITIAL_SUMMARY_STATS
+  );
   const [gender, setGender] = useState<Gender>("여성");
   const [age, setAge] = useState("25");
   const [cabinClass, setCabinClass] = useState<CabinClass>("1등석");
   const [prediction, setPrediction] = useState<"생존" | "사망">("생존");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchTitanicStats() {
+      try {
+        const response = await fetch("http://127.0.0.1:8080/titanic");
+        if (!response.ok) return;
+
+        const data = await response.json().catch(() => null);
+        if (!cancelled && Array.isArray(data?.summary_stats)) {
+          setSummaryStats(data.summary_stats);
+        }
+      } catch {
+        // 백엔드 미연결 시 기본값 유지
+      }
+    }
+
+    fetchTitanicStats();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function handlePredict(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,7 +134,7 @@ export default function TitanicPage() {
           aria-label="데이터 요약"
           className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
-          {SUMMARY_STATS.map((stat) => (
+          {summaryStats.map((stat) => (
             <div
               key={stat.label}
               className="border-border flex flex-col justify-between rounded-xl border p-4"
