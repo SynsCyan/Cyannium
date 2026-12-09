@@ -1,18 +1,27 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+"use client";
+
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Check, Copy, FileText, Mail, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useMailStore } from "@/stores/mail-store";
 
 const RECIPIENT_EMAIL = "synscyan@gmail.com";
 const MAX_ATTACHMENTS = 3;
 
-type MailModalProps = {
-  open: boolean;
-  onClose: () => void;
-};
+export default function MailDialog() {
+  const open = useMailStore((state) => state.open);
+  const setOpen = useMailStore((state) => state.setOpen);
 
-export default function MailModal({ open, onClose }: MailModalProps) {
   const [replyEmail, setReplyEmail] = useState("");
   const [content, setContent] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -23,19 +32,6 @@ export default function MailModal({ open, onClose }: MailModalProps) {
 
   const imageInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
 
   async function handleCopyEmail() {
     try {
@@ -113,42 +109,21 @@ export default function MailModal({ open, onClose }: MailModalProps) {
   const canSubmit = replyEmail.trim().length > 0 && content.trim().length > 0 && !sending;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mail-modal-title"
-        className="bg-background text-foreground border-border relative w-full max-w-xl rounded-2xl border p-6 shadow-xl"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="닫기"
-          className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md transition-colors"
-        >
-          <X className="size-4" />
-        </button>
-
-        <div className="flex items-start gap-3 pr-8">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="rounded-2xl p-6 sm:max-w-xl">
+        <DialogHeader className="flex-row items-start gap-3 pr-8 text-left">
           <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-xl">
             <Mail className="size-5" />
           </div>
           <div>
-            <h2 id="mail-modal-title" className="text-lg font-semibold">
-              메일 보내기
-            </h2>
-            <p className="text-muted-foreground text-sm">
+            <DialogTitle className="text-lg font-semibold">메일 보내기</DialogTitle>
+            <DialogDescription>
               아래에서 바로 보내거나, 본인 메일함에서 직접 발송하셔도 됩니다.
-            </p>
+            </DialogDescription>
           </div>
-        </div>
+        </DialogHeader>
 
-        <div className="border-border bg-muted/30 mt-5 rounded-xl border p-4">
+        <div className="border-border bg-muted/30 rounded-xl border p-4">
           <p className="text-muted-foreground text-xs">
             받는 사람 · 클릭하면 메일 주소가 복사됩니다
           </p>
@@ -172,7 +147,7 @@ export default function MailModal({ open, onClose }: MailModalProps) {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="reply-email">회신받을 이메일</Label>
             <Input
@@ -192,7 +167,7 @@ export default function MailModal({ open, onClose }: MailModalProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="mail-content">내용</Label>
-            <textarea
+            <Textarea
               id="mail-content"
               rows={5}
               placeholder="전달할 내용을 입력하세요"
@@ -204,7 +179,7 @@ export default function MailModal({ open, onClose }: MailModalProps) {
               }}
               disabled={sending}
               required
-              className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full resize-none rounded-lg border px-3 py-2 text-sm outline-none focus-visible:ring-3 disabled:opacity-50"
+              className="resize-none"
             />
           </div>
 
@@ -290,7 +265,7 @@ export default function MailModal({ open, onClose }: MailModalProps) {
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

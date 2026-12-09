@@ -1,6 +1,25 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { AtSign, Grip, Home, Mail, Search, User } from "lucide-react";
-import shipIcon from "./assets/ship-icon.png";
+import sajuIcon from "@/assets/saju-icon.png";
+import shipIcon from "@/assets/ship-icon.png";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useMailStore } from "@/stores/mail-store";
+import { useThemeStore } from "@/stores/theme-store";
 
 type MenuLink = {
   label: string;
@@ -227,6 +246,17 @@ const DEV_TOOL_LINKS: MenuLink[] = [
       </span>
     ),
   },
+  {
+    label: "Next.js",
+    href: "https://nextjs.org/showcase",
+    icon: (
+      <span className="bg-foreground text-background inline-flex size-8 shrink-0 items-center justify-center rounded-full">
+        <svg viewBox="0 0 24 24" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 18V6l10 13M17 6v8" />
+        </svg>
+      </span>
+    ),
+  },
 ];
 
 const MENU_LINKS: MenuLink[] = [
@@ -311,216 +341,179 @@ function MenuLinkSection({
       <p className="text-muted-foreground mb-2 px-1 text-xs font-semibold">
         {title}
       </p>
-      <div className="grid grid-cols-3 gap-2">
-        {links.map((item) => (
-          <a
-            key={item.label}
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            role="menuitem"
-            onClick={onItemClick}
-            className="hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors"
-          >
-            {item.icon}
-            <span>{item.label}</span>
-          </a>
-        ))}
-      </div>
+      <MenuLinkGrid links={links} onItemClick={onItemClick} />
     </div>
   );
 }
 
-function IconTooltip({ label }: { label: string }) {
+function MenuLinkGrid({
+  links,
+  onItemClick,
+  children,
+}: {
+  links: MenuLink[];
+  onItemClick: () => void;
+  children?: ReactNode;
+}) {
   return (
-    <span
-      role="tooltip"
-      className="bg-popover text-popover-foreground border-border pointer-events-none invisible absolute top-full left-1/2 z-50 mt-2 -translate-x-1/2 rounded-md border px-2 py-1 text-xs font-medium whitespace-nowrap opacity-0 shadow-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
-    >
-      {label}
-    </span>
+    <div className="grid grid-cols-3 gap-2">
+      {links.map((item) => (
+        <a
+          key={item.label}
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onItemClick}
+          className="hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors"
+        >
+          {item.icon}
+          <span>{item.label}</span>
+        </a>
+      ))}
+      {children}
+    </div>
   );
 }
 
-type NavbarProps = {
-  theme: "light" | "dark";
-  onToggleTheme: () => void;
-  onHome: () => void;
-  onTitanic: () => void;
-  onLogin: () => void;
-  onOpenMail: () => void;
-};
+function NavTooltip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
-export default function Navbar({
-  theme,
-  onToggleTheme,
-  onHome,
-  onTitanic,
-  onLogin,
-  onOpenMail,
-}: NavbarProps) {
+export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const theme = useThemeStore((state) => state.theme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const setMailOpen = useMailStore((state) => state.setOpen);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    function handlePointerDown(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
+  const themeLabel = theme === "dark" ? "라이트 모드" : "다크 모드";
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="border-border shrink-0 border-b">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="홈"
-            onClick={() => {
-              setMenuOpen(false);
-              onHome();
-            }}
-            className="group hover:bg-muted relative inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium transition-colors"
-          >
-            <Home className="size-5" strokeWidth={1.75} /> CyanNium
-            <IconTooltip label="홈" />
-          </button>
-          <button
-            type="button"
-            aria-label="타이타닉"
-            onClick={() => {
-              setMenuOpen(false);
-              onTitanic();
-            }}
-            className="group hover:bg-muted relative inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium transition-colors"
-          >
-            <img
-              src={shipIcon}
-              alt="타이타닉 선박 아이콘"
-              className="size-6 object-contain dark:invert"
-            />
-            <span>타이타닉</span>
-            <IconTooltip label="타이타닉" />
-          </button>
-        </div>
+    <TooltipProvider>
+      <header className="border-border shrink-0 border-b">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
+          <nav className="flex items-center gap-2">
+            <NavTooltip label="홈">
+              <Button variant="ghost" size="lg" asChild>
+                <Link href="/" aria-label="홈">
+                  <Home className="size-5" strokeWidth={1.75} />
+                  CyanNium
+                </Link>
+              </Button>
+            </NavTooltip>
+            <NavTooltip label="타이타닉">
+              <Button variant="ghost" size="lg" asChild>
+                <Link href="/titanic" aria-label="타이타닉">
+                  <Image
+                    src={shipIcon}
+                    alt=""
+                    className="size-6 object-contain dark:invert"
+                  />
+                  타이타닉
+                </Link>
+              </Button>
+            </NavTooltip>
+            <NavTooltip label="사주">
+              <Button variant="ghost" size="lg" asChild>
+                <Link href="/saju" aria-label="사주">
+                  <Image
+                    src={sajuIcon}
+                    alt=""
+                    className="size-5 object-contain dark:invert"
+                  />
+                  사주
+                </Link>
+              </Button>
+            </NavTooltip>
+          </nav>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label={theme === "dark" ? "라이트 모드" : "다크 모드"}
-            onClick={onToggleTheme}
-            className="group hover:bg-muted relative inline-flex size-9 items-center justify-center rounded-md transition-colors"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <defs>
-                <clipPath id="theme-half-clip">
-                  <path d="M12 3a9 9 0 0 1 0 18Z" />
-                </clipPath>
-              </defs>
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3v18" />
-              <g clipPath="url(#theme-half-clip)">
-                <path d="M12 8.5 17.5 3" />
-                <path d="M12 13.5 21 4.5" />
-                <path d="M12 18.5 21 9.5" />
-                <path d="M14 21.5 21 14.5" />
-              </g>
-            </svg>
-            <IconTooltip label={theme === "dark" ? "라이트 모드" : "다크 모드"} />
-          </button>
-          <button
-            type="button"
-            aria-label="검색"
-            className="group hover:bg-muted relative inline-flex size-9 items-center justify-center rounded-md transition-colors"
-          >
-            <Search className="size-5" strokeWidth={1.75} />
-            <IconTooltip label="검색" />
-          </button>
-          <button
-            type="button"
-            aria-label="로그인"
-            onClick={() => {
-              setMenuOpen(false);
-              onLogin();
-            }}
-            className="group hover:bg-muted relative inline-flex size-9 items-center justify-center rounded-md transition-colors"
-          >
-            <User className="size-5" strokeWidth={1.75} />
-            <IconTooltip label="로그인" />
-          </button>
-          <div ref={menuRef} className="relative">
-            <button
-              type="button"
-              aria-label="메뉴"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="group hover:bg-muted relative inline-flex size-9 items-center justify-center rounded-md transition-colors"
-            >
-              <Grip className="size-5" strokeWidth={1.75} />
-              {!menuOpen && <IconTooltip label="메뉴" />}
-            </button>
-            {menuOpen && (
-              <div
-                role="menu"
-                aria-label="메뉴"
-                className="bg-popover text-popover-foreground border-border absolute top-full right-0 z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-2xl border p-4 shadow-lg"
+          <div className="flex items-center gap-2">
+            <NavTooltip label={themeLabel}>
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                aria-label={themeLabel}
+                onClick={toggleTheme}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <clipPath id="theme-half-clip">
+                      <path d="M12 3a9 9 0 0 1 0 18Z" />
+                    </clipPath>
+                  </defs>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3v18" />
+                  <g clipPath="url(#theme-half-clip)">
+                    <path d="M12 8.5 17.5 3" />
+                    <path d="M12 13.5 21 4.5" />
+                    <path d="M12 18.5 21 9.5" />
+                    <path d="M14 21.5 21 14.5" />
+                  </g>
+                </svg>
+              </Button>
+            </NavTooltip>
+            <NavTooltip label="검색">
+              <Button variant="ghost" size="icon-lg" aria-label="검색">
+                <Search className="size-5" strokeWidth={1.75} />
+              </Button>
+            </NavTooltip>
+            <NavTooltip label="로그인">
+              <Button variant="ghost" size="icon-lg" asChild>
+                <Link href="/login" aria-label="로그인">
+                  <User className="size-5" strokeWidth={1.75} />
+                </Link>
+              </Button>
+            </NavTooltip>
+            <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+              <NavTooltip label="메뉴">
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon-lg" aria-label="메뉴">
+                    <Grip className="size-5" strokeWidth={1.75} />
+                  </Button>
+                </PopoverTrigger>
+              </NavTooltip>
+              <PopoverContent
+                align="end"
+                // 메일 대화상자가 열린 상태면 메뉴 버튼으로 포커스를 되돌리지 않는다(대화상자 포커스 유지).
+                onCloseAutoFocus={(event) => {
+                  if (useMailStore.getState().open) event.preventDefault();
+                }}
+                className="max-h-[80vh] w-72 gap-0 overflow-y-auto rounded-2xl p-4"
               >
                 <MenuLinkSection
                   title="AI 도구"
                   links={AI_TOOL_LINKS}
-                  onItemClick={() => setMenuOpen(false)}
+                  onItemClick={closeMenu}
                 />
                 <div className="border-border my-3 border-t" />
                 <MenuLinkSection
                   title="개발 도구"
                   links={DEV_TOOL_LINKS}
-                  onItemClick={() => setMenuOpen(false)}
+                  onItemClick={closeMenu}
                 />
                 <div className="border-border my-3 border-t" />
-                <div className="grid grid-cols-3 gap-2">
-                  {MENU_LINKS.map((item) => (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      role="menuitem"
-                      onClick={() => setMenuOpen(false)}
-                      className="hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-xs font-medium transition-colors"
-                    >
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </a>
-                  ))}
+                <MenuLinkGrid links={MENU_LINKS} onItemClick={closeMenu}>
                   <button
                     type="button"
-                    role="menuitem"
                     onClick={() => {
-                      setMenuOpen(false);
-                      onOpenMail();
+                      closeMenu();
+                      setMailOpen(true);
                     }}
                     className="hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-xs font-medium transition-colors"
                   >
@@ -529,12 +522,12 @@ export default function Navbar({
                     </span>
                     <span>Email</span>
                   </button>
-                </div>
-              </div>
-            )}
+                </MenuLinkGrid>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </TooltipProvider>
   );
 }

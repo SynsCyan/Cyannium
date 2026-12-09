@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -13,16 +14,33 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { GalleryVerticalEndIcon } from "lucide-react"
+import { useAuthStore } from "@/stores/auth-store"
 
-type LoginFormProps = React.ComponentProps<"div"> & {
-  onLogin?: (credentials: { email: string; password: string }) => Promise<void> | void
+// 로그인은 FastAPI(/login)만 거친다. 백엔드가 2xx + ok를 반환해야 성공으로 처리한다.
+async function requestLogin(email: string, password: string) {
+  let response: Response
+  try {
+    response = await fetch("http://127.0.0.1:8080/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    })
+  } catch {
+    throw new Error("백엔드에 연결할 수 없습니다.")
+  }
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok || !data?.ok) {
+    throw new Error(data?.detail ?? "로그인에 실패했습니다.")
+  }
 }
 
 export function LoginForm({
   className,
-  onLogin,
   ...props
-}: LoginFormProps) {
+}: React.ComponentProps<"div">) {
+  const router = useRouter()
+  const setLoggedIn = useAuthStore((state) => state.setLoggedIn)
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [submitting, setSubmitting] = React.useState(false)
@@ -36,7 +54,9 @@ export function LoginForm({
     setError(null)
     setSubmitting(true)
     try {
-      await onLogin?.({ email: email.trim(), password })
+      await requestLogin(email.trim(), password)
+      setLoggedIn(true)
+      router.push("/chat")
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "로그인에 실패했습니다."

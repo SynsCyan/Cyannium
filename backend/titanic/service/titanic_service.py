@@ -12,8 +12,10 @@ class TitanicService():
         with train_csv_path.open("r", encoding="utf-8", newline="") as file:
             train_data = list(csv.DictReader(file))
 
-        print(f"[TITANIC] train_data length: {len(train_data)}")
+        print(f"train_data length: {len(train_data)}")
         return train_data
 
+
 if __name__ == "__main__":
-    data = TitanicService.extract_train_data()
+    service = TitanicService()
+    service.extract_train_data()
