@@ -1,0 +1,10 @@
+# Vercel CLI 업로드 허용 목록: frontend 외 전부 제외(backend/.env 등 비밀 정보 업로드 방지).
+# 같은 내용을 frontend/.vercelignore에도 둔다(어느 위치를 읽어도 비밀이 올라가지 않도록).
+/*
+!/frontend
+.env
+.env.*
+**/node_modules
+**/.next
+**/.vercel
+**/*.tsbuildinfo
