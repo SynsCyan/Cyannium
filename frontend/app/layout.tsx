@@ -11,6 +11,9 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 export const metadata: Metadata = {
   title: "CyanNium",
+  icons: {
+    icon: "/logo/n.png",
+  },
 };
 
 // 첫 화면이 그려지기 전에 저장된 다크 모드를 적용해 깜빡임을 막는다.
