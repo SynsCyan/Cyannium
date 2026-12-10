@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apiUrl } from "@/lib/api";
 
 type SummaryStat = {
   label: string;
@@ -24,7 +25,7 @@ export default function SummaryStats() {
 
     async function fetchTitanicStats() {
       try {
-        const response = await fetch("http://127.0.0.1:8080/titanic");
+        const response = await fetch(apiUrl("/titanic"));
         if (!response.ok) return;
 
         const data = await response.json().catch(() => null);

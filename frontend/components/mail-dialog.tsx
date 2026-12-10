@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMailStore } from "@/stores/mail-store";
+import { apiUrl } from "@/lib/api";
 
 const RECIPIENT_EMAIL = "synscyan@gmail.com";
 const MAX_ATTACHMENTS = 3;
@@ -83,7 +84,7 @@ export default function MailDialog() {
         formData.append("files", file);
       }
 
-      const response = await fetch("http://127.0.0.1:8080/send-mail", {
+      const response = await fetch(apiUrl("/send-mail"), {
         method: "POST",
         body: formData,
       });

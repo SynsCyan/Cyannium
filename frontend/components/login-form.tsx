@@ -15,12 +15,13 @@ import {
 import { Input } from "@/components/ui/input"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { useAuthStore } from "@/stores/auth-store"
+import { apiUrl } from "@/lib/api"
 
 // 로그인은 FastAPI(/login)만 거친다. 백엔드가 2xx + ok를 반환해야 성공으로 처리한다.
 async function requestLogin(email: string, password: string) {
   let response: Response
   try {
-    response = await fetch("http://127.0.0.1:8080/login", {
+    response = await fetch(apiUrl("/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
