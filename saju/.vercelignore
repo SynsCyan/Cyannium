@@ -1,0 +1,7 @@
+# cyannium-saju(Root Directory: saju) 전용 업로드 제외 목록.
+# 이 파일이 없으면 Vercel이 루트 .vercelignore(/* + !/frontend)를 적용해 saju 전체가 삭제된다.
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+**/.vercel
