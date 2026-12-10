@@ -1,5 +1,10 @@
 import csv
+import logging
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 class TitanicService():
@@ -7,23 +12,25 @@ class TitanicService():
     def __init__(self):
         pass
 
-    def extract_train_data(self):
-        train_csv_path = Path(__file__).resolve().parent.parent / "data" / "train.csv"
-        with train_csv_path.open("r", encoding="utf-8", newline="") as file:
-            train_data = list(csv.DictReader(file))
+    def extract_train_data(self) -> dict[str, int | float]:
+        # 반환 키는 프론트 DATA_SUMMARY의 key와 반드시 일치해야 한다.
+        with (DATA_DIR / "train.csv").open("r", encoding="utf-8", newline="") as file:
+            rows = list(csv.DictReader(file))
+        with (DATA_DIR / "test.csv").open("r", encoding="utf-8", newline="") as file:
+            test_count = sum(1 for _ in csv.DictReader(file))
 
-        print(f"train_data length: {len(train_data)}")
-        return train_data
-
-    def extract_test_data(self):
-        test_csv_path = Path(__file__).resolve().parent.parent / "data" / "test.csv"
-        with test_csv_path.open("r", encoding="utf-8", newline="") as file:
-            test_data = list(csv.DictReader(file))
-
-        print(f"test_data length: {len(test_data)}")
-        return test_data
+        count = len(rows)
+        survivor_count = sum(1 for row in rows if row.get("Survived") == "1")
+        summary = {
+            "count": count,
+            "test_count": test_count,
+            "survivor_count": survivor_count,
+            "survival_rate": round(survivor_count * 100 / count, 1) if count else 0.0,
+        }
+        logger.info("Titanic data summary: %s", summary)
+        return summary
 
 
 if __name__ == "__main__":
-    service = TitanicService()
-    service.extract_train_data()
+    logging.basicConfig(level=logging.INFO)
+    TitanicService().extract_train_data()
