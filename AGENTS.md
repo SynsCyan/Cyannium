@@ -35,14 +35,20 @@ Supabase에서 반환된 인증 결과·조회 데이터·오류는 반드시 �
 수정 후 반드시 실제 도구/명령으로 검증하며, 직접 실행해 확인하지 않은 결과는 통과했다고 말하지 않는다.
 3. 프로젝트 구조 및 검증 하네스
 디렉터리 및 책임
-frontend/: Vite + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
-진입점: frontend/main.tsx (로그인 성공 시 frontend/Chat.tsx 전환)
-UI 컴포넌트: frontend/components/login-form.tsx, frontend/components/ui/*
+frontend/: Next.js App Router + React 19 + TypeScript(strict) + Tailwind CSS v4 + shadcn/ui + Zustand + Lucide React + ESLint
+라우트(Server Component): frontend/app/layout.tsx(공통 레이아웃), app/page.tsx(/), app/titanic/page.tsx, app/saju/page.tsx, app/login/page.tsx, app/chat/page.tsx
+Client Component(브라우저 기능이 필요한 것만): frontend/components/navbar.tsx, mail-dialog.tsx, login-form.tsx, chat.tsx, theme-sync.tsx, titanic/summary-stats.tsx, titanic/survival-predictor.tsx
+UI 컴포넌트: frontend/components/ui/* (shadcn/ui 생성 코드, cn 유틸은 cn 패키지)
+전역 상태(Zustand): frontend/stores/theme-store.ts(테마, localStorage 저장), auth-store.ts(로그인 여부, 메모리 전용), mail-store.ts(메일 대화상자 열림)
+로그인 흐름: login-form.tsx가 백엔드 /login 성공(2xx + ok) 시에만 auth-store를 true로 바꾸고 /chat으로 이동, /chat은 미로그인 시 /login으로 이동
+스타일/설정: frontend/app/globals.css, components.json, eslint.config.mjs, next.config.ts, postcss.config.mjs, vercel.json(framework: nextjs)
 백엔드 통신만 허용 (http://127.0.0.1:8080/*)
-backend/: FastAPI + httpx + python-dotenv
-API 서버: backend/main.py (/login, /chat)
+개발 서버: frontend/에서 npm run dev (http://127.0.0.1:5173, 백엔드 CORS 허용 출처와 일치)
+backend/: FastAPI + uvicorn + httpx + python-dotenv
+API 서버: backend/main.py (/login, /chat, /send-mail) + 타이타닉 라우터 backend/titanic/controller/titanic_controller.py (/titanic)
 환경 변수: backend/.env (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) — 백엔드 전용
+배포: Vercel 프로젝트 cyannium(Root Directory: frontend). 저장소 루트 .vercelignore가 frontend 외 파일(backend/.env 등)의 업로드를 막는다.
 변경 후 필수 검증 체크리스트
 경계 점검: frontend/ 코드에 Supabase URL, 키, 직접 호출 코드가 없는지 확인한다.
-프론트엔드 검증: frontend/에서 npm run build (tsc --noEmit && vite build)가 오류 없이 통과하는지 확인한다.
+프론트엔드 검증: frontend/에서 npm run lint(Error 0, Warning 0), npx tsc --noEmit, npm run build(next build)가 모두 오류 없이 통과하는지 확인한다.
 백엔드 검증: backend/에서 FastAPI TestClient 또는 실행 서버로 정상 요청(200)과 거부/실패 요청(예: 잘못된 자격 증명 401)이 의도대로 동작하는지 확인한다.
