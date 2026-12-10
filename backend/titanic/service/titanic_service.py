@@ -15,6 +15,14 @@ class TitanicService():
         print(f"train_data length: {len(train_data)}")
         return train_data
 
+    def extract_test_data(self):
+        test_csv_path = Path(__file__).resolve().parent.parent / "data" / "test.csv"
+        with test_csv_path.open("r", encoding="utf-8", newline="") as file:
+            test_data = list(csv.DictReader(file))
+
+        print(f"test_data length: {len(test_data)}")
+        return test_data
+
 
 if __name__ == "__main__":
     service = TitanicService()
