@@ -13,7 +13,7 @@ titanic_service = TitanicService()
 
 
 @router.get("/titanic")
-async def get_titanic():
+def get_titanic():
     return {"summary_stats": titanic_service.extract_train_data()}
 
 
@@ -31,3 +31,15 @@ if __name__ == "__main__":
     )
     app.include_router(router)
     uvicorn.run(app, host="127.0.0.1", port=8080)
+
+@router.get("/titanic/train")
+def get_train_passengers():
+    return None
+
+@router.get("/titanic/test")
+def get_passengers():
+    return None
+
+@router.get("/titanic/survivors")
+def get_survivors():
+    return None
