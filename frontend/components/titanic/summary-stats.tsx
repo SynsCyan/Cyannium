@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api";
 
@@ -54,17 +55,32 @@ export default function SummaryStats() {
       aria-label="데이터 요약"
       className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"
     >
-      {DATA_SUMMARY.map(({ key, label, unit }) => (
-        <div
-          key={key}
-          className="border-border flex flex-col justify-between rounded-xl border p-4"
-        >
-          <p className="text-muted-foreground text-xs leading-snug">{label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight">
-            {summaryStats ? `${summaryStats[key]}${unit}` : 0}
-          </p>
-        </div>
-      ))}
+      {DATA_SUMMARY.map(({ key, label, unit }) => {
+        const content = (
+          <>
+            <p className="text-muted-foreground text-xs leading-snug">{label}</p>
+            <p className="mt-2 text-2xl font-bold tracking-tight">
+              {summaryStats ? `${summaryStats[key]}${unit}` : 0}
+            </p>
+          </>
+        );
+        const cardClassName =
+          "border-border flex flex-col justify-between rounded-xl border p-4";
+
+        return key === "count" ? (
+          <Link
+            key={key}
+            href="/titanic/train"
+            className={`${cardClassName} hover:bg-muted/60 transition-colors`}
+          >
+            {content}
+          </Link>
+        ) : (
+          <div key={key} className={cardClassName}>
+            {content}
+          </div>
+        );
+      })}
     </section>
   );
 }

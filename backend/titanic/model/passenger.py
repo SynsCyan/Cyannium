@@ -1,15 +1,15 @@
 class Passenger:
 
     def __init__(self):
-        self.PassengerId = None
-        self.Survived = None
-        self.Pclass = None
-        self.Name = None
-        self.Gender = None
-        self.Age = None
-        self.SibSp = None
-        self.Parch = None
-        self.Ticket = None
-        self.Fare = None
-        self.Cabin = None
-        self.Embarked = None
+        self.passenger_id = None
+        self.survived = None
+        self.pclass = None
+        self.name = None
+        self.gender = None
+        self.age = None
+        self.sib_sp = None
+        self.parch = None
+        self.ticket = None
+        self.fare = None
+        self.cabin = None
+        self.embarked = None
