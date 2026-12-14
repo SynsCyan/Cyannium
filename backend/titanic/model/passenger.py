@@ -56,6 +56,13 @@ class Passenger:
             return 4  # 중년
         return 5  # 노년
 
+    def extract_title(self):
+        # 이름 형식 "성, 타이틀. 이름"에서 쉼표 뒤 첫 마침표 앞까지가 타이틀이다.
+        try:
+            return str(self.name).split(",", 1)[1].split(".", 1)[0].strip()
+        except IndexError:
+            raise ValueError(f"이름에서 타이틀을 찾을 수 없습니다: {self.name}")
+
     def encode_title(self):
         title_codes = {
             "Mr": 1,
@@ -66,11 +73,7 @@ class Passenger:
             "Dr": 6, "Col": 6, "Major": 6, "Capt": 6,  # 의사·박사·군인
             "Sir": 7, "Lady": 7, "the Countess": 7, "Don": 7, "Dona": 7, "Jonkheer": 7,  # 귀족
         }
-        # 이름 형식 "성, 타이틀. 이름"에서 쉼표 뒤 첫 마침표 앞까지가 타이틀이다.
-        try:
-            title = str(self.name).split(",", 1)[1].split(".", 1)[0].strip()
-        except IndexError:
-            raise ValueError(f"이름에서 타이틀을 찾을 수 없습니다: {self.name}")
+        title = self.extract_title()
         if title not in title_codes:
             raise ValueError(f"알 수 없는 타이틀입니다: {title}")
         return title_codes[title]

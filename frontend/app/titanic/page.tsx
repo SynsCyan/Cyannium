@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import shipIcon from "@/assets/ship-icon.png";
 import titanicHero from "@/assets/titanic-hero.jpg";
+import FeatureTable from "@/components/titanic/feature-table";
+import SubFeatureTables from "@/components/titanic/sub-feature-tables";
 import SummaryStats from "@/components/titanic/summary-stats";
 import SurvivalPredictor from "@/components/titanic/survival-predictor";
 import { Card, CardContent } from "@/components/ui/card";
@@ -72,6 +74,13 @@ export default function TitanicPage() {
           </nav>
 
           <SummaryStats />
+
+          <section className="border-border mt-5 space-y-4 rounded-xl border p-5">
+            <h2 className="text-base font-semibold">피처 엔지니어링</h2>
+            <FeatureTable />
+            <h3 className="pt-2 text-base font-semibold">서브 피처</h3>
+            <SubFeatureTables />
+          </section>
 
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <section className="border-border rounded-xl border p-5">

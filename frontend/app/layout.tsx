@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import type { ReactNode } from "react";
+import Footer from "@/components/footer";
 import MailDialog from "@/components/mail-dialog";
 import Navbar from "@/components/navbar";
 import ThemeSync from "@/components/theme-sync";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeSync />
         <Navbar />
         {children}
+        <Footer />
         <MailDialog />
       </body>
     </html>

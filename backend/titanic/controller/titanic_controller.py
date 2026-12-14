@@ -6,6 +6,7 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 from fastapi import APIRouter
+from titanic.model.titanic_model import FeatureProfilesResponse, SubFeaturesResponse
 from titanic.service.titanic_service import TitanicService
 
 router = APIRouter()
@@ -15,6 +16,16 @@ titanic_service = TitanicService()
 @router.get("/titanic")
 def get_titanic():
     return {"summary_stats": titanic_service.extract_train_data()}
+
+
+@router.get("/titanic/features", response_model=FeatureProfilesResponse)
+def get_feature_profiles():
+    return {"features": titanic_service.extract_feature_profiles()}
+
+
+@router.get("/titanic/sub-features", response_model=SubFeaturesResponse)
+def get_sub_features():
+    return titanic_service.extract_sub_features()
 
 
 if __name__ == "__main__":

@@ -19,3 +19,9 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 .env*
+
+vault/
+
+
+# 업로드한 CSV 데이터
+backend/feature/data/
