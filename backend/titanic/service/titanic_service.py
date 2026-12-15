@@ -1,135 +1,139 @@
-import csv
-import logging
 from pathlib import Path
+import csv
 
 import pandas as pd
-from titanic.model.passenger import Passenger
 
-logger = logging.getLogger(__name__)
+from ..model.titanic_model import TitanicModel
+from .extract_service import read_train, read_csv
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-
-# train.csv 컬럼명 → (Passenger 속성명, 측정 척도)
-FEATURE_SCALES = {
-    "PassengerId": ("passenger_id", "nominal"),
-    "Survived": ("survived", "nominal"),
-    "Pclass": ("pclass", "ordinal"),
-    "Name": ("name", "nominal"),
-    "Gender": ("gender", "nominal"),
-    "Age": ("age", "ratio"),
-    "SibSp": ("sib_sp", "ratio"),
-    "Parch": ("parch", "ratio"),
-    "Ticket": ("ticket", "nominal"),
-    "Fare": ("fare", "ratio"),
-    "Cabin": ("cabin", "nominal"),
-    "Embarked": ("embarked", "nominal"),
-}
+from ..strategy.learning_strategy import LearningStrategy
+from ..strategy.decision_tree_strategy import DecisionTreeStrategy
+from ..strategy.random_forest_strategy import RandomForestStrategy
+from ..strategy.logistic_regression_strategy import LogisticRegressionStrategy
+from ..strategy.naive_bayes_strategy import NaiveBayesStrategy
+from ..strategy.svm_strategy import SVMStrategy
+from ..strategy.xgboost_strategy import XGBoostStrategy
 
 
-class TitanicService():
+class TitanicService:
+    """Context: organizes the workflow and delegates algorithms to strategies."""
+
+    FEATURE_COLUMNS = [
+        "Pclass", "Gender", "Title", "AgeGroup", "FareBand", "Embarked",
+    ]
 
     def __init__(self):
-        pass
+        self.train: pd.DataFrame | None = None
+        self.label: pd.Series | None = None
+        self.test: pd.DataFrame | None = None
+        self.test_ids: list[int] = []
 
-    def extract_train_data(self) -> dict[str, int | float]:
-        # 반환 키는 프론트 DATA_SUMMARY의 key와 반드시 일치해야 한다.
-        with (DATA_DIR / "train.csv").open("r", encoding="utf-8", newline="") as file:
-            rows = list(csv.DictReader(file))
-        with (DATA_DIR / "test.csv").open("r", encoding="utf-8", newline="") as file:
-            test_count = sum(1 for _ in csv.DictReader(file))
+        self.strategy: LearningStrategy | None = None
+        self.estimator = None
+        self.predictions: list[int] | None = None
 
-        count = len(rows)
-        survivor_count = sum(1 for row in rows if row.get("Survived") == "1")
-        summary = {
-            "count": count,
-            "test_count": test_count,
-            "survivor_count": survivor_count,
-            "survival_rate": round(survivor_count * 100 / count, 1) if count else 0.0,
+        self.strategies = [
+            DecisionTreeStrategy(),
+            RandomForestStrategy(),
+            LogisticRegressionStrategy(),
+            NaiveBayesStrategy(),
+            SVMStrategy(),
+            XGBoostStrategy(),
+        ]
+
+    @staticmethod
+    def encode_row(row: dict[str, str]) -> dict[str, int]:
+        return TitanicModel.from_row(row).to_features()
+
+    def preprocess(self) -> None:
+        """Load CSV files and encode each passenger."""
+        train_rows = read_train()
+        test_rows = read_csv("test.csv")
+
+        train = pd.DataFrame(
+            [self.encode_row(row) for row in train_rows],
+            columns=self.FEATURE_COLUMNS,
+        )
+        test = pd.DataFrame(
+            [self.encode_row(row) for row in test_rows],
+            columns=self.FEATURE_COLUMNS,
+        )
+        label = pd.Series(
+            [int(row["Survived"]) for row in train_rows],
+            name="Survived",
+        )
+        test_ids = [int(row["PassengerId"]) for row in test_rows]
+
+        self.train, self.test, self.label, self.test_ids = (
+            train, test, label, test_ids
+        )
+        self.estimator = None
+        self.predictions = None
+
+    def modeling(self, strategy: LearningStrategy) -> None:
+        """Select or replace the learning strategy."""
+        self.strategy = strategy
+        self.estimator = None
+        self.predictions = None
+
+    def learning(
+        self, strategy: LearningStrategy | None = None
+    ) -> dict[str, float]:
+        """Evaluate one strategy, or all six if none has been selected."""
+        self._require_preprocessed()
+
+        selected = strategy if strategy is not None else self.strategy
+        strategies = [selected] if selected is not None else self.strategies
+
+        return {
+            strategy.name: float(strategy.execute(self.train, self.label))
+            for strategy in strategies
         }
-        logger.info("Titanic data summary: %s", summary)
-        return summary
 
-    def extract_feature_profiles(self) -> list[dict[str, str | int | float | None]]:
-        # 반환 키는 프론트 FeatureProfile 타입과 반드시 일치해야 한다.
-        train_df = pd.read_csv(DATA_DIR / "train.csv")
-        row_count = len(train_df)
-        feature_profiles = []
-        for column_name, (feature, scale) in FEATURE_SCALES.items():
-            column = train_df[column_name]
-            missing_count = int(column.isna().sum())
-            outlier_count = None
-            # 이상치는 연속형(등간·비율) 피처에만 IQR 1.5배 규칙으로 센다.
-            if scale in ("interval", "ratio"):
-                q1, q3 = column.quantile(0.25), column.quantile(0.75)
-                iqr = q3 - q1
-                outlier_count = int(((column < q1 - 1.5 * iqr) | (column > q3 + 1.5 * iqr)).sum())
-            feature_profiles.append({
-                "feature": feature,
-                "column_name": column_name,
-                "data_type": str(column.dtype),
-                "scale": scale,
-                "missing_count": missing_count,
-                "missing_rate": round(missing_count * 100 / row_count, 1) if row_count else 0.0,
-                "outlier_count": outlier_count,
-            })
-        return feature_profiles
+    def postprocessing(
+        self, strategy: LearningStrategy | None = None
+    ) -> list[int]:
+        """Fit the selected strategy on the full train set and predict."""
+        self._require_preprocessed()
 
-    def extract_sub_features(self) -> dict[str, list[dict[str, str | int | float | None]]]:
-        # 반환 키는 프론트 SubFeaturesResponse 타입과 반드시 일치해야 한다.
-        # 구간 경계는 Passenger의 encode_* 메소드를 그대로 따른다.
-        train_df = pd.read_csv(DATA_DIR / "train.csv")
-        rows = []
-        for record in train_df.to_dict("records"):
-            passenger = Passenger()
-            passenger.name = record["Name"]
-            passenger.age = record["Age"]
-            passenger.fare = record["Fare"]
-            rows.append({
-                "title": passenger.extract_title(),
-                "title_code": passenger.encode_title(),
-                "age_band": passenger.encode_age(),
-                "fare_band": passenger.encode_fare(),
-                "age": record["Age"],
-                "fare": record["Fare"],
-                "survived": record["Survived"],
-            })
-        sub_df = pd.DataFrame(rows)
+        selected = strategy if strategy is not None else self.strategy
+        if selected is None:
+            raise RuntimeError("modeling()으로 학습 전략을 먼저 선택하세요.")
 
-        def summarize(group_df: pd.DataFrame) -> dict[str, int | float]:
-            passenger_count = len(group_df)
-            survivor_count = int(group_df["survived"].sum())
-            return {
-                "passenger_count": passenger_count,
-                "survivor_count": survivor_count,
-                "survival_rate": round(survivor_count * 100 / passenger_count, 1),
-            }
+        estimator = selected.create_pipeline()
+        estimator.fit(self.train, self.label)
+        predictions = [int(value) for value in estimator.predict(self.test)]
 
-        def value_range(values: pd.Series) -> dict[str, float | None]:
-            # 구간에 실제로 들어 있는 값의 최솟값·최댓값. 값이 모두 비어 있으면 None.
-            values = values.dropna()
-            if values.empty:
-                return {"min_value": None, "max_value": None}
-            return {"min_value": float(values.min()), "max_value": float(values.max())}
+        self.strategy = selected
+        self.estimator = estimator
+        self.predictions = predictions
 
-        titles = [
-            {"title": title, "title_code": int(group_df["title_code"].iloc[0]), **summarize(group_df)}
-            for title, group_df in sub_df.groupby("title")
+        return predictions
+
+    def submit(
+        self, output_path: str | Path | None = None
+    ) -> list[dict[str, int]]:
+        """Return Kaggle submission data; optionally save it to a local CSV."""
+        if self.predictions is None:
+            raise RuntimeError("postprocessing()을 먼저 실행하세요.")
+
+        rows = [
+            {"PassengerId": passenger_id, "Survived": survived}
+            for passenger_id, survived in zip(self.test_ids, self.predictions)
         ]
-        titles.sort(key=lambda item: (item["title_code"], -item["passenger_count"]))
 
-        age_bands = [
-            {"age_band": int(band), **value_range(group_df["age"]), **summarize(group_df)}
-            for band, group_df in sub_df.groupby("age_band")
-        ]
-        fare_bands = [
-            {"fare_band": int(band), **value_range(group_df["fare"]), **summarize(group_df)}
-            for band, group_df in sub_df.groupby("fare_band")
-        ]
-        # 운임밴드는 하(3) → 중(2) → 상(1) 순서로 보여 준다.
-        fare_bands.sort(key=lambda item: -item["fare_band"])
-        return {"titles": titles, "age_bands": age_bands, "fare_bands": fare_bands}
+        if output_path is not None:
+            with Path(output_path).open(
+                "w", encoding="utf-8", newline=""
+            ) as file:
+                writer = csv.DictWriter(
+                    file, fieldnames=["PassengerId", "Survived"]
+                )
+                writer.writeheader()
+                writer.writerows(rows)
 
+        return rows
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    TitanicService().extract_train_data()
+    def _require_preprocessed(self) -> None:
+        if self.train is None or self.test is None or self.label is None:
+            raise RuntimeError("preprocess()를 먼저 실행하세요.")

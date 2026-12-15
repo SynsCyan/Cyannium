@@ -1,9 +1,9 @@
 from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from titanic.model.titanic_model import CsvProfileResponse
-from feature.model.feature_model import FileUploadResponse
-from feature.service.feature_service import ALLOWED_EXTENSIONS, FeatureService
+from titanic.model.processing_model import CsvProfileResponse
+from ..model.feature_model import FileUploadResponse
+from ..service.feature_service import ALLOWED_EXTENSIONS, FeatureService
 
 router = APIRouter()
 feature_service = FeatureService()

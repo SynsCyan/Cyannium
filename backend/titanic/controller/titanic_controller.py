@@ -1,31 +1,75 @@
-from pathlib import Path
-import sys
-
-BACKEND_DIR = str(Path(__file__).resolve().parents[2])
-if BACKEND_DIR not in sys.path:
-    sys.path.insert(0, BACKEND_DIR)
-
-from fastapi import APIRouter
-from titanic.model.titanic_model import FeatureProfilesResponse, SubFeaturesResponse
-from titanic.service.titanic_service import TitanicService
+from fastapi import APIRouter, HTTPException
+from ..model.processing_model import (
+    FeatureProfilesResponse,
+    LearningResponse,
+    SubFeaturesResponse,
+    SubmissionResponse,
+)
+from ..service.extract_service import ExtractService, TitanicDataError
+from ..service.titanic_service import TitanicService
 
 router = APIRouter()
-titanic_service = TitanicService()
+extract_service = ExtractService()
 
 
 @router.get("/titanic")
 def get_titanic():
-    return {"summary_stats": titanic_service.extract_train_data()}
+    try:
+        return {"summary_stats": extract_service.extract_train_data()}
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
 
 
 @router.get("/titanic/features", response_model=FeatureProfilesResponse)
 def get_feature_profiles():
-    return {"features": titanic_service.extract_feature_profiles()}
+    try:
+        return {"features": extract_service.extract_feature_profiles()}
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
 
 
 @router.get("/titanic/sub-features", response_model=SubFeaturesResponse)
 def get_sub_features():
-    return titanic_service.extract_sub_features()
+    try:
+        return extract_service.extract_sub_features()
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
+
+
+# TitanicService는 선택한 전략과 예측 결과를 인스턴스에 저장하므로,
+# 동시 요청끼리 섞이지 않도록 요청마다 새로 만든다.
+@router.get("/titanic/learning", response_model=LearningResponse)
+def get_learning_scores():
+    titanic_service = TitanicService()
+    try:
+        titanic_service.preprocess()
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
+    scores = titanic_service.learning()
+    return {
+        "scores": [
+            {"strategy": name, "accuracy": accuracy}
+            for name, accuracy in scores.items()
+        ]
+    }
+
+
+@router.get("/titanic/submission", response_model=SubmissionResponse)
+def get_submission(strategy: str):
+    titanic_service = TitanicService()
+    strategies = {item.name: item for item in titanic_service.strategies}
+    if strategy not in strategies:
+        raise HTTPException(
+            status_code=400,
+            detail=f"알 수 없는 학습 전략입니다: {strategy} (사용 가능: {', '.join(strategies)})",
+        )
+    try:
+        titanic_service.preprocess()
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
+    titanic_service.modeling(strategies[strategy])
+    titanic_service.postprocessing()
+    return {"strategy": strategy, "rows": titanic_service.submit()}
 
 
 if __name__ == "__main__":

@@ -3,11 +3,12 @@ import Image from "next/image";
 import shipIcon from "@/assets/ship-icon.png";
 import titanicHero from "@/assets/titanic-hero.jpg";
 import FeatureTable from "@/components/titanic/feature-table";
+import ModelMetrics from "@/components/titanic/model-metrics";
 import SubFeatureTables from "@/components/titanic/sub-feature-tables";
 import SummaryStats from "@/components/titanic/summary-stats";
 import SurvivalPredictor from "@/components/titanic/survival-predictor";
+import TestPrediction from "@/components/titanic/test-prediction";
 import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 
 export const metadata: Metadata = {
   title: "타이타닉 | CyanNium",
@@ -18,13 +19,6 @@ const PIPELINE_STEPS = [
   "2. 전처리",
   "3. 모델 학습",
   "4. 생존 예측",
-];
-
-const MODEL_METRICS = [
-  { name: "Logistic Regression", accuracy: 79 },
-  { name: "Decision Tree", accuracy: 77 },
-  { name: "Random Forest", accuracy: 82 },
-  { name: "KNN", accuracy: 75 },
 ];
 
 export default function TitanicPage() {
@@ -86,26 +80,10 @@ export default function TitanicPage() {
             <section className="border-border rounded-xl border p-5">
               <h2 className="text-base font-semibold">알고리즘 성능 비교</h2>
               <p className="text-muted-foreground mt-1 text-xs">
-                정확도 · 예시 데이터
+                5-fold 교차 검증 평균 정확도
               </p>
 
-              <div className="mt-5 space-y-4">
-                {MODEL_METRICS.map((model) => (
-                  <div key={model.name} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span>{model.name}</span>
-                      <span className="font-medium tabular-nums">
-                        {model.accuracy}%
-                      </span>
-                    </div>
-                    <Progress
-                      value={model.accuracy}
-                      aria-label={`${model.name} 정확도`}
-                      className="h-2 *:data-[slot=progress-indicator]:bg-teal-700 dark:*:data-[slot=progress-indicator]:bg-teal-600"
-                    />
-                  </div>
-                ))}
-              </div>
+              <ModelMetrics />
             </section>
 
             <section className="border-border rounded-xl border p-5">
@@ -116,6 +94,14 @@ export default function TitanicPage() {
               <SurvivalPredictor />
             </section>
           </div>
+
+          <section className="border-border mt-5 rounded-xl border p-5">
+            <h2 className="text-base font-semibold">테스트 데이터 생존 예측</h2>
+            <p className="text-muted-foreground mt-1 text-xs">
+              선택한 알고리즘으로 학습해 test.csv 승객의 생존 여부를 예측합니다.
+            </p>
+            <TestPrediction />
+          </section>
         </CardContent>
       </Card>
     </main>

@@ -5,6 +5,7 @@ httpx
 python-dotenv
 python-multipart
 scikit-learn
+xgboost
 pandas
 seaborn
 supabase
