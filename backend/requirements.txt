@@ -5,9 +5,8 @@ httpx
 python-dotenv
 python-multipart
 scikit-learn
-xgboost
+xgboost-cpu
 pandas
-seaborn
 supabase
 openpyxl
 xlrd
