@@ -1,0 +1,12 @@
+from fastapi import APIRouter
+
+from __root__model.__domain___model import __Domain__Model
+from __root__service.__domain___service import __Domain__Service
+
+router = APIRouter(prefix="/__domain__")
+__domain___service = __Domain__Service()
+
+
+@router.get("", response_model=__Domain__Model)
+def get___domain__():
+    return __domain___service.get___domain__()

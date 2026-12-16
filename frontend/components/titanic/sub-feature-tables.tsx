@@ -166,7 +166,7 @@ export default function SubFeatureTables() {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <BreakdownTable
         title="타이틀(Title) · 이름에서 추출"
         columns={["타이틀", "그룹", ...STAT_COLUMNS]}
@@ -180,7 +180,7 @@ export default function SubFeatureTables() {
         }))}
       />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <BreakdownTable
           title="나이대(AgeBand)"
           columns={["나이대", "나이 범위", ...STAT_COLUMNS]}

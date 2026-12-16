@@ -99,10 +99,22 @@ class ExtractService():
             "count": count,
             "test_count": test_count,
             "survivor_count": survivor_count,
-            "survival_rate": round(survivor_count * 100 / count, 1) if count else 0.0,
+            "survival_rate": round(survivor_count * 100 / count, 2) if count else 0.0,
         }
         logger.info("Titanic data summary: %s", summary)
         return summary
+
+    def extract_train_passengers(self) -> dict[str, list[dict]]:
+        # train.csv 원본을 TitanicModel 속성명으로 바꿔 돌려준다. 빈 칸은 None이다.
+        train_df = self._read_csv("train.csv", FEATURE_SCALES.keys())
+        keys = {column_name: key for column_name, (key, _) in FEATURE_SCALES.items()}
+        train_df = train_df[list(keys)].rename(columns=keys).astype(object)
+        return {
+            "columns": [
+                {"key": key, "column_name": column_name} for column_name, key in keys.items()
+            ],
+            "rows": train_df.where(train_df.notna(), None).to_dict("records"),
+        }
 
     def extract_feature_profiles(self) -> list[dict[str, str | int | float | None]]:
         # 반환 키는 프론트 FeatureProfile 타입과 반드시 일치해야 한다.

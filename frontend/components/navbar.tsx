@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Grip, Home, Search, User } from "lucide-react";
+import { Grip, Home, Search, Ship, User } from "lucide-react";
 import sajuIcon from "@/assets/saju-icon.png";
 import shipIcon from "@/assets/ship-icon.png";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useThemeStore } from "@/stores/theme-store";
 
-// 메뉴 순서: 로그인 → 피처 작업 → 사주.
+// 메뉴 순서: 로그인 → 피처 작업 → 타이타닉 → 사주.
 const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
   {
     label: "로그인",
@@ -33,6 +33,11 @@ const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
     icon: (
       <Image src={shipIcon} alt="" className="size-7 object-contain dark:invert" />
     ),
+  },
+  {
+    label: "타이타닉",
+    href: "/titanic",
+    icon: <Ship className="size-6" strokeWidth={1.75} />,
   },
   {
     label: "사주",

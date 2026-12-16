@@ -1,20 +1,28 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { FileUp, Upload } from "lucide-react";
+import { FileUp, Save, Upload } from "lucide-react";
 import {
   FeatureProfileTable,
+  type ColumnHandling,
   type FeatureProfile,
 } from "@/components/titanic/feature-table";
+import DataPreview from "@/components/features/data-preview";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { apiUrl } from "@/lib/api";
 
 // 백엔드 POST /features/profile 응답 구조. 키는 FeatureService.profile_file()와 일치해야 한다.
 type CsvProfileResponse = {
   file_name: string;
   row_count: number;
+  skipped_row_count: number;
+  total_row_count: number;
   column_count: number;
   features: FeatureProfile[];
+  // 앞부분 원본 값. 열 순서는 features와 같고 빈 칸은 null이다.
+  preview_rows: (string | null)[][];
 };
 
 // 백엔드 POST /features/upload 응답 구조. 키는 FeatureService.save_file()와 일치해야 한다.
@@ -38,7 +46,9 @@ function isCsvProfileResponse(value: unknown): value is CsvProfileResponse {
     value !== null &&
     "file_name" in value &&
     "features" in value &&
-    Array.isArray(value.features)
+    Array.isArray(value.features) &&
+    "preview_rows" in value &&
+    Array.isArray(value.preview_rows)
   );
 }
 
@@ -52,12 +62,19 @@ function errorDetail(value: unknown): string | null {
 export default function CsvUpload() {
   const [file, setFile] = useState<File | null>(null);
   const [profile, setProfile] = useState<CsvProfileResponse | null>(null);
+  // 분석한 뒤 다른 파일을 골라도, CSV 저장은 표에 보이는 파일을 변환한다.
+  const [analyzedFile, setAnalyzedFile] = useState<File | null>(null);
+  // 지금 보이는 분석 결과가 합계 행을 뺀 것인지 여부. CSV 저장에도 똑같이 적용한다.
+  const [excludeTotals, setExcludeTotals] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
+  const [converting, setConverting] = useState(false);
+  const [convertError, setConvertError] = useState("");
+  const [convertedName, setConvertedName] = useState("");
 
   function selectFile(selectedFile: File) {
     setFile(selectedFile);
@@ -65,7 +82,7 @@ export default function CsvUpload() {
     void saveFile(selectedFile);
   }
 
-  // 파일을 놓거나 고르면 바로 백엔드 backend/feature/data 폴더에 저장한다.
+  // 파일을 놓거나 고르면 바로 백엔드 backend/launcher/feature/data 폴더에 저장한다.
   async function saveFile(selectedFile: File) {
     setSaving(true);
     setSavedMessage("");
@@ -93,12 +110,20 @@ export default function CsvUpload() {
     event.preventDefault();
     if (!file) return;
 
+    setProfile(null);
+    if (await analyze(file, false)) setUploadCount((count) => count + 1);
+  }
+
+  // 분석에 성공하면 true를 돌려준다. 같은 파일을 다시 분석할 때는 고른 처리 방법을 유지한다.
+  async function analyze(target: File, withoutTotals: boolean) {
     setLoading(true);
     setErrorMessage("");
-    setProfile(null);
+    setConvertError("");
+    setConvertedName("");
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", target);
+      formData.append("exclude_totals", String(withoutTotals));
       const response = await fetch(apiUrl("/features/profile"), {
         method: "POST",
         body: formData,
@@ -106,14 +131,49 @@ export default function CsvUpload() {
       const data: unknown = await response.json().catch(() => null);
       if (!response.ok || !isCsvProfileResponse(data)) {
         setErrorMessage(errorDetail(data) ?? "파일을 분석하지 못했습니다.");
-        return;
+        return false;
       }
       setProfile(data);
-      setUploadCount((count) => count + 1);
+      setAnalyzedFile(target);
+      setExcludeTotals(withoutTotals);
+      return true;
     } catch {
       setErrorMessage("백엔드 서버에 연결할 수 없습니다.");
+      return false;
     } finally {
       setLoading(false);
+    }
+  }
+
+  // 선택한 컬럼에 처리 방법을 적용하고 CSV로 변환해 백엔드 backend/launcher/feature/data 폴더에 저장한다.
+  async function handleConvert(columns: ColumnHandling[]) {
+    if (!analyzedFile) return;
+
+    setConverting(true);
+    setConvertError("");
+    setConvertedName("");
+    try {
+      const formData = new FormData();
+      formData.append("file", analyzedFile);
+      formData.append("exclude_totals", String(excludeTotals));
+      for (const { column, method } of columns) {
+        formData.append("columns", column);
+        formData.append("methods", method);
+      }
+      const response = await fetch(apiUrl("/features/csv"), {
+        method: "POST",
+        body: formData,
+      });
+      const data: unknown = await response.json().catch(() => null);
+      if (!response.ok || !isFileUploadResponse(data)) {
+        setConvertError(errorDetail(data) ?? "CSV로 저장하지 못했습니다.");
+        return;
+      }
+      setConvertedName(data.file_name);
+    } catch {
+      setConvertError("백엔드 서버에 연결할 수 없습니다.");
+    } finally {
+      setConverting(false);
     }
   }
 
@@ -200,14 +260,57 @@ export default function CsvUpload() {
             <span className="text-muted-foreground">
               {" "}
               · {profile.row_count}행 · {profile.column_count}열
+              {profile.skipped_row_count > 0 &&
+                ` · 표 밖의 제목·설명 ${profile.skipped_row_count}줄 제외`}
             </span>
           </p>
+          {profile.total_row_count > 0 && (
+            <Label className="font-normal">
+              <Checkbox
+                checked={excludeTotals}
+                disabled={loading || !analyzedFile}
+                onCheckedChange={(checked) => {
+                  if (analyzedFile) void analyze(analyzedFile, checked === true);
+                }}
+              />
+              계·합계 행 제외 ({profile.total_row_count}행)
+            </Label>
+          )}
+          <DataPreview
+            columns={profile.features.map(({ column_name }) => column_name)}
+            rows={profile.preview_rows}
+          />
+          <h2 className="pt-3 text-base font-semibold">컬럼 분석</h2>
           <FeatureProfileTable
             key={uploadCount}
             features={profile.features}
+            renderActions={(columns) => (
+              <Button
+                className="px-3"
+                disabled={columns.length === 0 || converting}
+                onClick={() => handleConvert(columns)}
+              >
+                <Save className="size-4" />
+                {converting ? "변환 중…" : "CSV로 저장"}
+              </Button>
+            )}
           />
+          {convertError && (
+            <p className="text-destructive text-sm">{convertError}</p>
+          )}
+          {convertedName && (
+            <p className="text-sm" aria-live="polite">
+              backend/launcher/feature/data 폴더에 {convertedName} 파일로
+              저장했습니다.
+            </p>
+          )}
           <p className="text-muted-foreground text-xs">
-            스케일은 자동 추정값입니다: 숫자형은 비율, 그 외는 명목으로 표시합니다.
+            CSV에는 선택한 컬럼에 처리 방법을 적용한 값이 담깁니다. 구간화는
+            사분위수로 나눈 1~4구간, 라벨 인코딩은 0부터 시작하는 번호, 이상치
+            클리핑은 IQR 1.5배 경계값으로 바꿉니다.
+          </p>
+          <p className="text-muted-foreground text-xs">
+            측정 척도는 자동 추정값입니다: 숫자형은 비율, 그 외는 명목으로 표시합니다. 이상치 후보는 숫자형 피처에만 IQR 1.5배 기준으로 셉니다.
           </p>
         </section>
       )}

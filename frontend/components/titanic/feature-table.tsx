@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Settings2 } from "lucide-react";
+import { featureLabel } from "@/components/titanic/feature-labels";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -24,24 +33,11 @@ export type FeatureProfile = {
   outlier_count: number | null;
 };
 
+// 저장할 컬럼과 그 컬럼에 고른 처리 방법
+export type ColumnHandling = { column: string; method: string };
+
 type FeatureProfilesResponse = {
   features: FeatureProfile[];
-};
-
-// 화면 표시용 한글 레이블
-const FEATURE_LABELS: Record<string, string> = {
-  passenger_id: "승객 번호",
-  survived: "생존 여부",
-  pclass: "객실 등급",
-  name: "이름",
-  gender: "성별",
-  age: "나이",
-  sib_sp: "형제·배우자 수",
-  parch: "부모·자녀 수",
-  ticket: "티켓 번호",
-  fare: "운임",
-  cabin: "객실 번호",
-  embarked: "탑승 항구",
 };
 
 const SCALE_LABELS: Record<FeatureScale, string> = {
@@ -51,8 +47,19 @@ const SCALE_LABELS: Record<FeatureScale, string> = {
   ratio: "비율",
 };
 
+// 백엔드 TitanicService.FEATURE_COLUMNS를 만드는 데 쓰는 원본 컬럼
+const RECOMMENDED_FEATURES = [
+  "pclass",
+  "name",
+  "gender",
+  "age",
+  "fare",
+  "embarked",
+] as const;
+
+// value는 백엔드 HandlingMethod와 일치해야 한다.
 const HANDLING_METHODS = [
-  { value: "keep", label: "그대로 사용" },
+  { value: "keep", label: "유지" },
   { value: "drop", label: "제거" },
   { value: "fill_median", label: "중앙값으로 채우기" },
   { value: "fill_mode", label: "최빈값으로 채우기" },
@@ -65,13 +72,23 @@ const HANDLING_METHODS = [
 
 const COLUMNS = [
   "사용",
-  "피처",
-  "데이터 타입",
-  "스케일",
-  "결측치",
-  "아웃라이어",
+  "컬럼",
+  "자료형",
+  "측정 척도",
+  "결측 건수·비율",
+  "이상치 후보",
   "처리 방법",
 ];
+
+// pandas 자료형 이름(int64, float64, str 등)을 한글로 바꾼다.
+function dataTypeLabel(dataType: string): string {
+  if (/^u?int/i.test(dataType)) return "정수";
+  if (/^float/i.test(dataType)) return "실수";
+  if (/^bool/i.test(dataType)) return "참·거짓";
+  if (/^(object|str)/i.test(dataType)) return "문자";
+  if (/^datetime/i.test(dataType)) return "날짜";
+  return dataType;
+}
 
 function isFeatureProfilesResponse(
   value: unknown,
@@ -87,6 +104,7 @@ function isFeatureProfilesResponse(
 export default function FeatureTable() {
   const [features, setFeatures] = useState<FeatureProfile[] | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [pclassScale, setPclassScale] = useState<FeatureScale>("ordinal");
 
   useEffect(() => {
     let cancelled = false;
@@ -120,18 +138,78 @@ export default function FeatureTable() {
     return <p className="text-muted-foreground text-sm">불러오는 중…</p>;
   }
 
-  return <FeatureProfileTable features={features} />;
+  return (
+    <div className="space-y-4">
+      <div className="border-border flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
+        <div className="text-sm">
+          <p className="font-semibold">측정 척도 · 명–서–등–비 (NOIR)</p>
+          <p className="text-muted-foreground mt-1">
+            원본에는 등간척도가 없습니다. 객실 등급은 순서를 반영하거나 그룹만
+            구분할 수 있습니다.
+          </p>
+        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="lg" className="px-3">
+              <Settings2 aria-hidden="true" />
+              측정 척도 설정
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end">
+            <Label htmlFor="pclass-scale">객실 등급(Pclass)</Label>
+            <Select
+              value={pclassScale}
+              onValueChange={(value) => setPclassScale(value as FeatureScale)}
+            >
+              <SelectTrigger id="pclass-scale" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ordinal">서열 · 순서 반영</SelectItem>
+                <SelectItem value="nominal">명목 · 그룹만 구분</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-muted-foreground text-xs">
+              이 표의 표시에만 적용되고, 모델 학습에는 영향을 주지 않습니다.
+            </p>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <FeatureProfileTable
+        features={features.map((profile) =>
+          profile.feature === "pclass"
+            ? { ...profile, scale: pclassScale }
+            : profile,
+        )}
+        target="survived"
+        recommended={RECOMMENDED_FEATURES}
+      />
+    </div>
+  );
 }
 
 // 체크박스·처리 방법 선택 상태는 화면에만 둔다. 새 데이터로 초기화하려면 key를 바꿔 다시 마운트한다.
+// target은 정답 컬럼이라 선택할 수 없고, recommended가 있으면 추천 선택 버튼을 보여 준다.
 export function FeatureProfileTable({
   features,
+  target,
+  recommended,
+  renderActions,
 }: {
   features: FeatureProfile[];
+  target?: string;
+  recommended?: readonly string[];
+  // 선택한 컬럼을 쓰는 버튼(예: CSV로 저장)을 도구 모음 끝에 넣는다.
+  renderActions?: (selectedColumns: ColumnHandling[]) => ReactNode;
 }) {
+  const selectable = features
+    .map(({ feature }) => feature)
+    .filter((feature) => feature !== target);
   const [selectedFeatures, setSelectedFeatures] = useState<Set<string>>(
-    () => new Set(features.map(({ feature }) => feature)),
+    () => new Set(selectable),
   );
+  const [hideExcluded, setHideExcluded] = useState(false);
   const [handlingMethods, setHandlingMethods] = useState<
     Record<string, string>
   >({});
@@ -145,21 +223,74 @@ export function FeatureProfileTable({
     });
   }
 
-  return (
-    <div className="space-y-3">
-      <p className="text-muted-foreground text-sm">
-        사용할 피처 {selectedFeatures.size} / {features.length}개
-      </p>
+  const visibleFeatures = features.filter(
+    ({ feature }) =>
+      !hideExcluded || feature === target || selectedFeatures.has(feature),
+  );
 
-      <div className="border-border overflow-x-auto rounded-xl border">
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground text-sm" aria-live="polite">
+          원본 {features.length}개 ·{" "}
+          <strong className="text-foreground font-semibold">
+            선택 피처 {selectedFeatures.size}개
+          </strong>{" "}
+          · 제외 {selectable.length - selectedFeatures.size}개
+          {target && ` · 정답 ${features.length - selectable.length}개`}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="px-3"
+            onClick={() => setSelectedFeatures(new Set(selectable))}
+          >
+            전체 선택
+          </Button>
+          {recommended && (
+            <Button
+              variant="outline"
+              className="px-3"
+              onClick={() =>
+                setSelectedFeatures(
+                  new Set(
+                    selectable.filter((feature) =>
+                      recommended.includes(feature),
+                    ),
+                  ),
+                )
+              }
+            >
+              추천 선택
+            </Button>
+          )}
+          <Label className="ml-2 font-normal">
+            <Checkbox
+              checked={hideExcluded}
+              onCheckedChange={(checked) => setHideExcluded(checked === true)}
+            />
+            제외한 컬럼 숨기기
+          </Label>
+          {renderActions?.(
+            features
+              .filter(({ feature }) => selectedFeatures.has(feature))
+              .map(({ feature, column_name }) => ({
+                column: column_name,
+                method: handlingMethods[feature] ?? "keep",
+              })),
+          )}
+        </div>
+      </div>
+
+      <div className="border-border overflow-x-auto rounded-2xl border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/60">
+          <thead className="bg-muted">
             <tr>
               {COLUMNS.map((column) => (
                 <th
                   key={column}
                   scope="col"
-                  className="text-muted-foreground px-3 py-2 text-left font-medium whitespace-nowrap"
+                  className="px-3 py-3 text-left font-semibold whitespace-nowrap"
                 >
                   {column}
                 </th>
@@ -167,69 +298,86 @@ export function FeatureProfileTable({
             </tr>
           </thead>
           <tbody>
-            {features.map((profile) => {
+            {visibleFeatures.map((profile) => {
+              const isTarget = profile.feature === target;
               const isSelected = selectedFeatures.has(profile.feature);
-              const label = FEATURE_LABELS[profile.feature] ?? profile.feature;
+              const label = featureLabel(profile.feature, profile.column_name);
 
               return (
                 <tr
                   key={profile.feature}
-                  className={`border-border border-t ${isSelected ? "" : "text-muted-foreground"}`}
+                  className={`border-border border-t ${isSelected || isTarget ? "" : "text-muted-foreground"}`}
                 >
-                  <td className="px-3 py-2">
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={(checked) =>
-                        toggleFeature(profile.feature, checked === true)
-                      }
-                      aria-label={`${label} 사용`}
-                    />
+                  <td className="px-3 py-3">
+                    {isTarget ? (
+                      <span className="text-muted-foreground text-xs whitespace-nowrap">
+                        정답
+                      </span>
+                    ) : (
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={(checked) =>
+                          toggleFeature(profile.feature, checked === true)
+                        }
+                        aria-label={`${label} 사용`}
+                      />
+                    )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {label === profile.column_name
-                      ? label
-                      : `${label}(${profile.column_name})`}
+                  <td className="px-3 py-3 font-medium whitespace-nowrap">
+                    {label}
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs">
-                    {profile.data_type}
+                  <td className="text-muted-foreground px-3 py-3 whitespace-nowrap">
+                    {dataTypeLabel(profile.data_type)}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td className="px-3 py-3 whitespace-nowrap">
                     {SCALE_LABELS[profile.scale] ?? profile.scale}
+                    <span className="text-muted-foreground block text-xs">
+                      {profile.scale === "nominal" ||
+                      profile.scale === "ordinal"
+                        ? "범주형"
+                        : "수치형"}
+                    </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap tabular-nums">
-                    {profile.missing_count}개 ({profile.missing_rate}%)
+                  <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                    {profile.missing_count}건 · {profile.missing_rate}%
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap tabular-nums">
+                  <td className="px-3 py-3 whitespace-nowrap tabular-nums">
                     {profile.outlier_count === null
-                      ? "-"
-                      : `${profile.outlier_count}개`}
+                      ? "—"
+                      : `${profile.outlier_count}건`}
                   </td>
-                  <td className="px-3 py-2">
-                    <Select
-                      value={handlingMethods[profile.feature] ?? ""}
-                      onValueChange={(value) =>
-                        setHandlingMethods((previous) => ({
-                          ...previous,
-                          [profile.feature]: value,
-                        }))
-                      }
-                      disabled={!isSelected}
-                    >
-                      <SelectTrigger
-                        size="sm"
-                        className="w-40"
-                        aria-label={`${label} 처리 방법`}
+                  <td className="px-3 py-3">
+                    {isTarget ? (
+                      <span className="text-muted-foreground">예측 대상</span>
+                    ) : (
+                      <Select
+                        value={handlingMethods[profile.feature] ?? "keep"}
+                        onValueChange={(value) =>
+                          setHandlingMethods((previous) => ({
+                            ...previous,
+                            [profile.feature]: value,
+                          }))
+                        }
+                        disabled={!isSelected}
                       >
-                        <SelectValue placeholder="선택" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {HANDLING_METHODS.map(({ value, label: methodLabel }) => (
-                          <SelectItem key={value} value={value}>
-                            {methodLabel}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                        <SelectTrigger
+                          size="sm"
+                          className="w-40"
+                          aria-label={`${label} 처리 방법`}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {HANDLING_METHODS.map(
+                            ({ value, label: methodLabel }) => (
+                              <SelectItem key={value} value={value}>
+                                {methodLabel}
+                              </SelectItem>
+                            ),
+                          )}
+                        </SelectContent>
+                      </Select>
+                    )}
                   </td>
                 </tr>
               );
@@ -237,10 +385,6 @@ export function FeatureProfileTable({
           </tbody>
         </table>
       </div>
-
-      <p className="text-muted-foreground text-xs">
-        아웃라이어는 숫자형(등간·비율) 피처에만 IQR 1.5배 기준으로 계산합니다.
-      </p>
     </div>
   );
 }

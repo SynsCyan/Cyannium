@@ -23,5 +23,5 @@ next-env.d.ts
 vault/
 
 
-# 업로드한 CSV 데이터
-backend/feature/data/
+# 업로드한 파일과 변환한 CSV
+backend/launcher/feature/data/

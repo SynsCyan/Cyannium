@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -13,13 +14,17 @@ class LearningStrategy(ABC):
     def create_model(self):
         """Return a new scikit-learn estimator."""
 
-    def create_pipeline(self) -> Pipeline:
+    def create_pipeline(
+        self,
+        nominal: Sequence[str] = ("Gender", "Title", "Embarked"),
+        ordinal: Sequence[str] = ("Pclass", "AgeGroup", "FareBand"),
+    ) -> Pipeline:
         preprocessing = ColumnTransformer(
             [
                 ("nominal", OneHotEncoder(handle_unknown="ignore"),
-                 ["Gender", "Title", "Embarked"]),
+                 list(nominal)),
                 ("ordinal", StandardScaler(),
-                 ["Pclass", "AgeGroup", "FareBand"]),
+                 list(ordinal)),
             ],
             sparse_threshold=0.0,  # GaussianNB needs dense input.
         )

@@ -1,15 +1,22 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query
 from ..model.processing_model import (
     FeatureProfilesResponse,
     LearningResponse,
+    PredictRequest,
+    PredictResponse,
     SubFeaturesResponse,
     SubmissionResponse,
+    TrainPassengersResponse,
 )
 from ..service.extract_service import ExtractService, TitanicDataError
+from ..service.predict_service import PredictService
 from ..service.titanic_service import TitanicService
 
 router = APIRouter()
 extract_service = ExtractService()
+predict_service = PredictService()
 
 
 @router.get("/titanic")
@@ -87,9 +94,12 @@ if __name__ == "__main__":
     app.include_router(router)
     uvicorn.run(app, host="127.0.0.1", port=8080)
 
-@router.get("/titanic/train")
+@router.get("/titanic/train", response_model=TrainPassengersResponse)
 def get_train_passengers():
-    return None
+    try:
+        return extract_service.extract_train_passengers()
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
 
 @router.get("/titanic/test")
 def get_passengers():
@@ -98,3 +108,10 @@ def get_passengers():
 @router.get("/titanic/survivors")
 def get_survivors():
     return None
+
+@router.get("/predict", response_model=PredictResponse)
+def get_predict(request: Annotated[PredictRequest, Query()]):
+    try:
+        return predict_service.predict(request)
+    except TitanicDataError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
