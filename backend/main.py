@@ -9,8 +9,8 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
-from cctv.controller.cctv_controller import router as cctv_router
 from launcher.feature.controller.feature_controller import router as feature_router
+from seoul.controller.seoul_controller import router as seoul_router
 from titanic.controller.titanic_controller import router as titanic_router
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -40,7 +40,7 @@ app.add_middleware(
 )
 app.include_router(titanic_router)
 app.include_router(feature_router)
-app.include_router(cctv_router)
+app.include_router(seoul_router)
 
 CAPITALS = {
     "한국": "서울",
