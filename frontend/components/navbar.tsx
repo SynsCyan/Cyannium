@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Grip, Home, LogOut, Search, Ship, User } from "lucide-react";
+import { Grip, Home, LogOut, Search, ShieldCheck, Ship, User } from "lucide-react";
 import sajuIcon from "@/assets/saju-icon.png";
 import shipIcon from "@/assets/ship-icon.png";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,12 @@ const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
   },
 ];
 
+const ADMIN_MENU_ITEM = {
+  label: "관리자",
+  href: "/admin",
+  icon: <ShieldCheck className="size-6" strokeWidth={1.75} />,
+};
+
 const MENU_ITEM_CLASS =
   "hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors";
 
@@ -70,13 +76,17 @@ export default function Navbar() {
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
 
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
   const setLoggedIn = useAuthStore((state) => state.setLoggedIn);
 
   const themeLabel = theme === "dark" ? "라이트 모드" : "다크 모드";
   const closeMenu = () => setMenuOpen(false);
   // 로그인하면 메뉴의 로그인 자리에 로그아웃을 보여 준다.
   const menuItems = isLoggedIn
-    ? MENU_ITEMS.filter((item) => item.href !== "/login")
+    ? [
+        ...MENU_ITEMS.filter((item) => item.href !== "/login"),
+        ...(isAdmin ? [ADMIN_MENU_ITEM] : []),
+      ]
     : MENU_ITEMS;
 
   async function handleLogout() {

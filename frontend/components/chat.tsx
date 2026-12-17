@@ -1,32 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuthStore } from "@/stores/auth-store";
-import { apiUrl } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
+import { useRequireLogin } from "@/lib/use-require-login";
 
 type Message = { role: string; text: string };
 
 type ChatResponse = { answer: string };
 
 export default function Chat() {
-  const router = useRouter();
-  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
-  const isReady = useAuthStore((state) => state.isReady);
+  const isLoggedIn = useRequireLogin();
 
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
 
   const conversation = useRef<HTMLElement>(null);
-
-  // 저장된 로그인을 확인한 뒤에도 로그인 상태가 아니면 로그인 화면으로 보낸다.
-  useEffect(() => {
-    if (isReady && !isLoggedIn) router.replace("/login");
-  }, [isReady, isLoggedIn, router]);
 
   useEffect(() => {
     const panel = conversation.current;
@@ -45,7 +37,7 @@ export default function Chat() {
     setSending(true);
 
     try {
-      const response = await fetch(apiUrl("/chat"), {
+      const response = await authFetch("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: text }),

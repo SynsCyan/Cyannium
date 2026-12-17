@@ -5,10 +5,13 @@ from pathlib import Path
 import re
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
+from admin.controller.admin_controller import router as admin_router
+from auth.controller.auth_controller import router as auth_router
+from auth.service.auth_service import require_user
 from launcher.feature.controller.feature_controller import router as feature_router
 from seoul.controller.seoul_controller import router as seoul_router
 from titanic.controller.titanic_controller import router as titanic_router
@@ -36,11 +39,13 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=DEFAULT_CORS_ORIGINS + EXTRA_CORS_ORIGINS,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 app.include_router(titanic_router)
-app.include_router(feature_router)
+app.include_router(feature_router, dependencies=[Depends(require_user)])
 app.include_router(seoul_router)
+app.include_router(auth_router)
+app.include_router(admin_router)
 
 CAPITALS = {
     "한국": "서울",
@@ -136,6 +141,11 @@ async def login(data: LoginRequest):
                 "id": user.get("id"),
                 "email": user.get("email", email),
             },
+            # 브라우저가 로그인을 유지하고, 보호된 API를 부를 때 쓴다.
+            "session": {
+                "access_token": payload["access_token"],
+                "refresh_token": payload.get("refresh_token"),
+            },
         }
 
     error_text = (
@@ -199,7 +209,7 @@ async def send_mail(
     return {"ok": True, "message": "메일이 전송되었습니다."}
 
 
-@app.post("/chat")
+@app.post("/chat", dependencies=[Depends(require_user)])
 def chat(data: Question):
     text = data.question.strip()
     

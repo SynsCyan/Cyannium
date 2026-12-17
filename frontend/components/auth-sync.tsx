@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { authFetch } from "@/lib/auth-fetch";
 import { getSupabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 
-// Supabase(구글) 로그인 상태를 auth-store에 반영한다.
+// Supabase에 저장된 로그인 상태를 auth-store에 반영한다.
 export default function AuthSync() {
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+
   useEffect(() => {
     const { setLoggedIn, setReady } = useAuthStore.getState();
     const supabase = getSupabase();
@@ -21,6 +24,21 @@ export default function AuthSync() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // 로그인하면 관리자인지 확인해 메뉴에 반영한다. 실패하면 관리자 메뉴를 숨긴다.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    let active = true;
+    authFetch("/me")
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then((user) => {
+        if (active) useAuthStore.getState().setAdmin(user?.is_admin === true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn]);
 
   return null;
 }

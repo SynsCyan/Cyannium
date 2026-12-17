@@ -11,7 +11,8 @@ import DataPreview from "@/components/features/data-preview";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { apiUrl } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
+import { useRequireLogin } from "@/lib/use-require-login";
 
 // 백엔드 POST /features/profile 응답 구조. 키는 FeatureService.profile_file()와 일치해야 한다.
 type CsvProfileResponse = {
@@ -60,6 +61,7 @@ function errorDetail(value: unknown): string | null {
 }
 
 export default function CsvUpload() {
+  const isLoggedIn = useRequireLogin();
   const [file, setFile] = useState<File | null>(null);
   const [profile, setProfile] = useState<CsvProfileResponse | null>(null);
   // 분석한 뒤 다른 파일을 골라도, CSV 저장은 표에 보이는 파일을 변환한다.
@@ -89,7 +91,7 @@ export default function CsvUpload() {
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
-      const response = await fetch(apiUrl("/features/upload"), {
+      const response = await authFetch("/features/upload", {
         method: "POST",
         body: formData,
       });
@@ -124,7 +126,7 @@ export default function CsvUpload() {
       const formData = new FormData();
       formData.append("file", target);
       formData.append("exclude_totals", String(withoutTotals));
-      const response = await fetch(apiUrl("/features/profile"), {
+      const response = await authFetch("/features/profile", {
         method: "POST",
         body: formData,
       });
@@ -160,7 +162,7 @@ export default function CsvUpload() {
         formData.append("columns", column);
         formData.append("methods", method);
       }
-      const response = await fetch(apiUrl("/features/csv"), {
+      const response = await authFetch("/features/csv", {
         method: "POST",
         body: formData,
       });
@@ -176,6 +178,8 @@ export default function CsvUpload() {
       setConverting(false);
     }
   }
+
+  if (!isLoggedIn) return null;
 
   return (
     <div className="space-y-6">

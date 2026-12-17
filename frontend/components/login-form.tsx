@@ -19,7 +19,11 @@ import { apiUrl } from "@/lib/api"
 import { getSupabase } from "@/lib/supabase"
 
 // 이메일 로그인은 FastAPI(/login)를 거친다. 백엔드가 2xx + ok를 반환해야 성공으로 처리한다.
+// 받은 로그인은 Supabase에 저장해, 보호된 API를 부르고 새로고침해도 유지되게 한다.
 async function requestLogin(email: string, password: string) {
+  const supabase = getSupabase()
+  if (!supabase) throw new Error("로그인이 아직 설정되지 않았습니다.")
+
   let response: Response
   try {
     response = await fetch(apiUrl("/login"), {
@@ -35,6 +39,9 @@ async function requestLogin(email: string, password: string) {
   if (!response.ok || !data?.ok) {
     throw new Error(data?.detail ?? "로그인에 실패했습니다.")
   }
+
+  const { error } = await supabase.auth.setSession(data.session)
+  if (error) throw new Error("로그인에 실패했습니다.")
 }
 
 // 구글 로그인은 Supabase를 거친다. 성공하면 구글 화면으로 이동하고, /auth/callback으로 돌아온다.
