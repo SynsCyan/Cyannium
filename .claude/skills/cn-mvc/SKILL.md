@@ -1,18 +1,18 @@
 ---
 name: cn-mvc
-description: "saju 구조를 템플릿으로 새 도메인의 MVC 폴더(controller·data·model·service)를 만드는 명령어"
-argument-hint: "<도메인> [--backend]"
+description: "saju 구조를 템플릿으로 새 도메인의 MVC 폴더(controller·data·model·service)를 backend 안에 만드는 명령어"
+argument-hint: "<도메인> [--standalone]"
 disable-model-invocation: true
 ---
 
 ```
-python .claude/skills/CN-mvc/scripts/create_mvc.py $ARGUMENTS
+python .claude/skills/cn-mvc/scripts/create_mvc.py $ARGUMENTS
 ```
 
 ## 만들어지는 구조
 
 ```
-<도메인>/
+backend/<도메인>/
 ├── controller/<도메인>_controller.py   요청을 받아 service를 호출한다
 ├── data/.gitkeep                       데이터 파일을 두는 폴더
 ├── model/__init__.py
@@ -26,22 +26,22 @@ python .claude/skills/CN-mvc/scripts/create_mvc.py $ARGUMENTS
 
 | 명령 | 위치 | 용도 |
 |---|---|---|
-| `/CN-mvc cctv` | `cctv/` | `saju`처럼 따로 실행하고 배포하는 서버 |
-| `/CN-mvc cctv --backend` | `backend/cctv/` | 기존 `backend` 서버에 추가하는 도메인 |
+| `/cn-mvc cctv` | `backend/cctv/` | 기존 `backend` 서버에 추가하는 도메인 (기본값) |
+| `/cn-mvc cctv --standalone` | `cctv/` | `saju`처럼 따로 실행하고 배포하는 서버 |
 
 ## 필수 규칙 (MUST)
 
 ### 실행 전
 - 명령어는 프로젝트 최상위 폴더에서 실행한다.
 - 도메인 이름이 없으면 멈추고 사용자에게 묻는다. 한글로 받으면 영어 소문자 snake_case 이름을 제안하고 확인을 받는다.
-- 위치를 알 수 없고 `backend/<도메인>` 폴더가 이미 있으면, `--backend`로 만들지 사용자에게 묻는다.
+- 기본 위치는 `backend/<도메인>`이다. `--standalone`은 사용자가 독립 서버를 요청했을 때만 쓴다.
 
 ### 생성
 - 폴더와 파일은 스크립트로 만든다. 직접 손으로 만들지 않는다.
 - 이미 있는 파일은 스크립트가 건너뛴다. 덮어쓰거나 삭제하지 않는다.
 - `saju/.env`는 열거나 복사하지 않는다. 새 도메인에 환경변수가 필요하면 필요한 이름만 알려 준다.
 
-### 라우터 등록 (`--backend`일 때만)
+### 라우터 등록 (독립 서버가 아닐 때)
 - `backend/main.py`에 아래 두 줄을 기존 import와 `include_router` 옆에 추가한다. 이미 있으면 다시 추가하지 않는다.
 
   ```python

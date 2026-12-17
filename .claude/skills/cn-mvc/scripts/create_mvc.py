@@ -1,6 +1,6 @@
-"""saju 구조를 본뜬 MVC 도메인 폴더를 만든다. 이미 있는 파일은 덮어쓰지 않는다.
+"""saju 구조를 본뜬 MVC 도메인 폴더를 backend 안에 만든다. 이미 있는 파일은 덮어쓰지 않는다.
 
-사용법: python .claude/skills/CN-mvc/scripts/create_mvc.py <도메인> [--backend]
+사용법: python .claude/skills/cn-mvc/scripts/create_mvc.py <도메인> [--standalone]
 """
 
 import argparse
@@ -46,7 +46,7 @@ def render(template: str | None, domain: str, in_backend: bool) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="MVC 도메인 폴더를 만든다.")
     parser.add_argument("domain", help="도메인 이름(영어 소문자 snake_case)")
-    parser.add_argument("--backend", action="store_true", help="독립 서버 대신 backend 안에 만든다")
+    parser.add_argument("--standalone", action="store_true", help="backend 대신 최상위 폴더에 독립 서버로 만든다")
     args = parser.parse_args()
 
     domain = args.domain
@@ -54,12 +54,13 @@ def main() -> int:
         print(f"오류: 도메인 이름은 영어 소문자 snake_case여야 합니다: {domain}", file=sys.stderr)
         return 1
 
-    parent = PROJECT_DIR / "backend" if args.backend else PROJECT_DIR
+    in_backend = not args.standalone
+    parent = PROJECT_DIR / "backend" if in_backend else PROJECT_DIR
     if not parent.is_dir():
         print(f"오류: 폴더가 없습니다: {parent}", file=sys.stderr)
         return 1
 
-    files = DOMAIN_FILES if args.backend else DOMAIN_FILES | SERVER_FILES
+    files = DOMAIN_FILES if in_backend else DOMAIN_FILES | SERVER_FILES
     for name, template in files.items():
         path = parent / domain / name.format(domain=domain)
         label = path.relative_to(PROJECT_DIR).as_posix()
@@ -67,7 +68,7 @@ def main() -> int:
             print(f"건너뜀(이미 있음): {label}")
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(render(template, domain, args.backend), encoding="utf-8", newline="\n")
+        path.write_text(render(template, domain, in_backend), encoding="utf-8", newline="\n")
         print(f"생성: {label}")
     return 0
 
