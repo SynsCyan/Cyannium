@@ -23,9 +23,6 @@ ALLOWED_EXTENSIONS = CSV_EXTENSIONS | EXCEL_EXTENSIONS
 
 class FeatureService():
 
-    def __init__(self):
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-
     def save_file(self, file_name: str, content: bytes) -> dict:
         # 반환 키는 프론트 FileUploadResponse 타입과 반드시 일치해야 한다.
         if not content:
@@ -49,7 +46,12 @@ class FeatureService():
             target = folder / f"{stem}_{counter}{suffix}"
             counter += 1
 
-        target.write_bytes(content)
+        # Vercel처럼 파일을 쓸 수 없는 서버도 있어, 폴더는 서버를 켤 때가 아니라 저장할 때 만든다.
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        except OSError as error:
+            raise ValueError("이 서버에는 파일을 저장할 수 없습니다.") from error
         return {"file_name": target.name, "size_bytes": len(content)}
 
     def _read_csv(self, content: bytes, **options) -> pd.DataFrame:
