@@ -16,8 +16,9 @@ import { Input } from "@/components/ui/input"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { useAuthStore } from "@/stores/auth-store"
 import { apiUrl } from "@/lib/api"
+import { getSupabase } from "@/lib/supabase"
 
-// 로그인은 FastAPI(/login)만 거친다. 백엔드가 2xx + ok를 반환해야 성공으로 처리한다.
+// 이메일 로그인은 FastAPI(/login)를 거친다. 백엔드가 2xx + ok를 반환해야 성공으로 처리한다.
 async function requestLogin(email: string, password: string) {
   let response: Response
   try {
@@ -34,6 +35,18 @@ async function requestLogin(email: string, password: string) {
   if (!response.ok || !data?.ok) {
     throw new Error(data?.detail ?? "로그인에 실패했습니다.")
   }
+}
+
+// 구글 로그인은 Supabase를 거친다. 성공하면 구글 화면으로 이동하고, /auth/callback으로 돌아온다.
+async function startGoogleLogin() {
+  const supabase = getSupabase()
+  if (!supabase) throw new Error("구글 로그인이 아직 설정되지 않았습니다.")
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${window.location.origin}/auth/callback` },
+  })
+  if (error) throw new Error("구글 로그인을 시작하지 못했습니다.")
 }
 
 export function LoginForm({
@@ -61,6 +74,22 @@ export function LoginForm({
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "로그인에 실패했습니다."
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleGoogleLogin() {
+    if (submitting) return
+
+    setError(null)
+    setSubmitting(true)
+    try {
+      await startGoogleLogin()
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "구글 로그인을 시작하지 못했습니다."
       )
     } finally {
       setSubmitting(false)
@@ -141,7 +170,12 @@ export function LoginForm({
               </svg>
               Continue with Apple
             </Button>
-            <Button variant="outline" type="button">
+            <Button
+              variant="outline"
+              type="button"
+              disabled={submitting}
+              onClick={handleGoogleLogin}
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                 <path
                   d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"

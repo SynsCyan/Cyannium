@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Grip, Home, Search, Ship, User } from "lucide-react";
+import { Grip, Home, LogOut, Search, Ship, User } from "lucide-react";
 import sajuIcon from "@/assets/saju-icon.png";
 import shipIcon from "@/assets/ship-icon.png";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { getSupabase } from "@/lib/supabase";
+import { useAuthStore } from "@/stores/auth-store";
 import { useThemeStore } from "@/stores/theme-store";
 
 // 메뉴 순서: 로그인 → 피처 작업 → 타이타닉 → 사주.
@@ -48,6 +50,9 @@ const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
   },
 ];
 
+const MENU_ITEM_CLASS =
+  "hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors";
+
 function NavTooltip({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Tooltip>
@@ -64,8 +69,22 @@ export default function Navbar() {
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
 
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const setLoggedIn = useAuthStore((state) => state.setLoggedIn);
+
   const themeLabel = theme === "dark" ? "라이트 모드" : "다크 모드";
   const closeMenu = () => setMenuOpen(false);
+  // 로그인하면 메뉴의 로그인 자리에 로그아웃을 보여 준다.
+  const menuItems = isLoggedIn
+    ? MENU_ITEMS.filter((item) => item.href !== "/login")
+    : MENU_ITEMS;
+
+  async function handleLogout() {
+    closeMenu();
+    // 이 브라우저의 로그인만 끝내고, 다른 기기의 로그인은 유지한다.
+    await getSupabase()?.auth.signOut({ scope: "local" });
+    setLoggedIn(false);
+  }
 
   return (
     <TooltipProvider>
@@ -134,12 +153,24 @@ export default function Navbar() {
                 className="w-64 gap-0 rounded-2xl p-3"
               >
                 <div className="grid grid-cols-3 gap-2">
-                  {MENU_ITEMS.map((item) => (
+                  {isLoggedIn && (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className={`${MENU_ITEM_CLASS} cursor-pointer`}
+                    >
+                      <span className="inline-flex size-8 items-center justify-center">
+                        <LogOut className="size-6" strokeWidth={1.75} />
+                      </span>
+                      <span>로그아웃</span>
+                    </button>
+                  )}
+                  {menuItems.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={closeMenu}
-                      className="hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors"
+                      className={MENU_ITEM_CLASS}
                     >
                       <span className="inline-flex size-8 items-center justify-center">
                         {item.icon}

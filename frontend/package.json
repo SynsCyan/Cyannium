@@ -9,6 +9,7 @@
     "lint": "eslint --max-warnings 0 ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/postcss": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

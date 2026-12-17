@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import type { ReactNode } from "react";
+import AuthSync from "@/components/auth-sync";
 import Footer from "@/components/footer";
 import MailDialog from "@/components/mail-dialog";
 import Navbar from "@/components/navbar";
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className={`${geist.variable} bg-background text-foreground flex min-h-svh flex-col`}
       >
         <ThemeSync />
+        <AuthSync />
         <Navbar />
         {children}
         <Footer />

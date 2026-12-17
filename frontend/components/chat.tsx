@@ -15,6 +15,7 @@ type ChatResponse = { answer: string };
 export default function Chat() {
   const router = useRouter();
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const isReady = useAuthStore((state) => state.isReady);
 
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -22,10 +23,10 @@ export default function Chat() {
 
   const conversation = useRef<HTMLElement>(null);
 
-  // 백엔드 로그인 성공 없이 들어오면 로그인 화면으로 보낸다.
+  // 저장된 로그인을 확인한 뒤에도 로그인 상태가 아니면 로그인 화면으로 보낸다.
   useEffect(() => {
-    if (!isLoggedIn) router.replace("/login");
-  }, [isLoggedIn, router]);
+    if (isReady && !isLoggedIn) router.replace("/login");
+  }, [isReady, isLoggedIn, router]);
 
   useEffect(() => {
     const panel = conversation.current;
