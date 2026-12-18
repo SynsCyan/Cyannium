@@ -3,28 +3,37 @@ from pathlib import Path
 
 import folium
 import pandas as pd
-from branca.colormap import LinearColormap
 from branca.element import Element, MacroElement, Template
+from folium.elements import JSCSSMixin
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DERIVED_DIR = DATA_DIR / "derived_data"
 GEO_FILE = DATA_DIR / "geo_data" / "seoul.json"
+POLICE_STATION_FILE = DATA_DIR / "police_station.csv"
 MERGE_FILE = DERIVED_DIR / "_merge.csv"
 MAP_FILE = DERIVED_DIR / "seoul_map.html"
 
 SOURCE_FILES = ["_cctv.csv", "_crime.csv", "_population.csv"]
 
-# 회색 격자판의 범위와 눈금(위도·경도)
+# 지도를 열었을 때 보이는 범위(위도·경도)
 SOUTH, NORTH = 37.42, 37.72
 WEST, EAST = 126.74, 127.21
-LAT_TICKS = [37.5, 37.6, 37.7]
-LNG_TICKS = [126.8, 126.9, 127.0, 127.1, 127.2]
-LAT_MINOR_TICKS = [37.45, 37.55, 37.65]
-LNG_MINOR_TICKS = [126.75, 126.85, 126.95, 127.05, 127.15]
 
-# 값이 낮으면 어두운 붉은색, 높으면 밝은 붉은색
-LOW_COLOR = "#2d0a0a"
-HIGH_COLOR = "#ff5c4d"
+# 배경 지도 데이터. 무료이고 API 키가 필요 없다.
+BASE_MAP_URL = "https://tiles.openfreemap.org/planet"
+BASE_MAP_ATTRIBUTION = (
+    '<a href="https://openfreemap.org">OpenFreeMap</a> '
+    '<a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> '
+    'Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+)
+RIVER_COLOR = "#b9dcf5"
+BORDER_COLOR = "#d4d4d4"
+
+# 낮은 등급부터 높은 등급 순서. 높을수록 채도가 높다.
+# 마지막 색은 1위 구만 쓰고, 나머지 구는 순위에 따라 앞의 5개 색으로 나눈다.
+GRADE_COLORS = ["#ebe3e2", "#f2c4be", "#f09a91", "#e96a60", "#dc3229", "#a80000"]
+POLICE_COLOR = "#1d4ed8"
+POLICE_PANE = "police"
 
 # 첫 번째 항목이 지도를 열었을 때 보이는 항목이다.
 LAYERS = {
@@ -33,6 +42,65 @@ LAYERS = {
     "cctv_count": "CCTV (2025년, 대)",
     "population": "인구 (2025년, 명)",
 }
+
+
+RIVER_LAYER = {
+    "id": "river",
+    "type": "fill",
+    "source": "base",
+    "source-layer": "water",
+    "paint": {"fill-color": RIVER_COLOR},
+}
+# 행정 단계 6까지가 시·군·구 경계다. 바다 위의 경계선은 뺀다.
+BORDER_LAYER = {
+    "id": "border",
+    "type": "line",
+    "source": "base",
+    "source-layer": "boundary",
+    "filter": ["all", ["<=", "admin_level", 6], ["!=", "maritime", 1]],
+    "paint": {"line-color": BORDER_COLOR, "line-width": 1},
+}
+
+
+class SimpleBaseMap(JSCSSMixin, MacroElement):
+    """흰 바탕에 강과 시·군·구 경계만 그리는 배경 지도."""
+
+    default_js = [
+        (
+            "maplibre",
+            "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js",
+        ),
+        (
+            "maplibre_leaflet",
+            "https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js",
+        ),
+    ]
+    default_css = [
+        (
+            "maplibre_css",
+            "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css",
+        ),
+    ]
+
+    _template = Template(
+        """
+        {% macro script(this, kwargs) %}
+        L.maplibreGL({{ this.options }}).addTo({{ this._parent.get_name() }});
+        {% endmacro %}
+        """
+    )
+
+    def __init__(self):
+        super().__init__()
+        self._name = "SimpleBaseMap"
+        style = {
+            "version": 8,
+            "sources": {"base": {"type": "vector", "url": BASE_MAP_URL}},
+            "layers": [RIVER_LAYER, BORDER_LAYER],
+        }
+        self.options = json.dumps(
+            {"style": style, "attribution": BASE_MAP_ATTRIBUTION}
+        )
 
 
 class LayerLegend(MacroElement):
@@ -45,7 +113,7 @@ class LayerLegend(MacroElement):
             const legends = {{ this.legends }};
             const control = L.control({position: "topright"});
             const box = L.DomUtil.create("div");
-            box.style.cssText = "font:13px/1.4 sans-serif;color:#333;margin-top:60px";
+            box.style.cssText = "font:13px/1.4 sans-serif;color:#333;background:#fff;padding:10px;border-radius:5px;box-shadow:0 1px 5px rgba(0,0,0,.4)";
             const show = (name) => { box.innerHTML = legends[name]; };
             control.onAdd = () => box;
             control.addTo({{ this._parent.get_name() }});
@@ -72,7 +140,7 @@ class MapService:
         return MERGE_FILE
 
     def save_map(self) -> Path:
-        """구별 값을 붉은색 단계로 칠한 지도를 HTML로 저장한다."""
+        """배경 지도 위에 구별 값과 경찰서 위치를 그려 HTML로 저장한다."""
         df = pd.read_csv(MERGE_FILE).set_index("district")
         geo = json.loads(GEO_FILE.read_text(encoding="utf-8-sig"))
 
@@ -85,30 +153,27 @@ class MapService:
             for column in LAYERS:
                 feature["properties"][column] = f"{int(row[column]):,}"
 
-        # 배경 지도 대신 회색 격자판을 깐다.
         seoul_map = folium.Map(tiles=None, zoom_snap=0)
         seoul_map.get_root().header.add_child(
             Element("<style>.leaflet-container{background:#fff !important}</style>")
         )
-        self._add_grid(seoul_map)
+        SimpleBaseMap().add_to(seoul_map)
 
         legends = {}
         for index, (column, label) in enumerate(LAYERS.items()):
             values = df[column]
-            colors = LinearColormap(
-                [LOW_COLOR, HIGH_COLOR], vmin=values.min(), vmax=values.max()
-            )
-            legends[label] = self._legend(label, values)
+            grades = self._grades(values)
+            legends[label] = self._legend(label, values, grades)
             group = folium.FeatureGroup(name=label, overlay=False, show=index == 0)
             folium.GeoJson(
                 geo,
-                style_function=lambda feature, values=values, colors=colors: {
-                    "fillColor": colors(values[feature["properties"]["name"]]),
+                style_function=lambda feature, grades=grades: {
+                    "fillColor": GRADE_COLORS[grades[feature["properties"]["name"]]],
                     "fillOpacity": 1,
                     "color": "#d9a09a",
                     "weight": 0.6,
                 },
-                highlight_function=lambda _: {"color": "#ffffff", "weight": 2.5},
+                highlight_function=lambda _: {"color": "#333333", "weight": 2.5},
                 tooltip=folium.GeoJsonTooltip(
                     fields=["name", *LAYERS],
                     aliases=["자치구", *LAYERS.values()],
@@ -116,6 +181,7 @@ class MapService:
             ).add_to(group)
             group.add_to(seoul_map)
 
+        self._add_police_stations(seoul_map)
         folium.LayerControl(collapsed=False).add_to(seoul_map)
         LayerLegend(legends).add_to(seoul_map)
         seoul_map.fit_bounds(
@@ -126,64 +192,46 @@ class MapService:
         seoul_map.save(str(MAP_FILE))
         return MAP_FILE
 
-    def _add_grid(self, seoul_map: folium.Map) -> None:
-        """회색 판, 흰 격자선, 위도·경도 눈금을 그린다."""
-        folium.Rectangle(
-            [[SOUTH, WEST], [NORTH, EAST]],
-            stroke=False,
-            fill=True,
-            fill_color="#e6e6e6",
-            fill_opacity=1,
-            interactive=False,
-        ).add_to(seoul_map)
+    def _add_police_stations(self, seoul_map: folium.Map) -> None:
+        """경찰서 위치마다 점을 찍는다."""
+        stations = pd.read_csv(POLICE_STATION_FILE)
+        # 항목을 바꿔 구가 다시 그려져도 점이 가려지지 않도록 위쪽 층에 둔다.
+        folium.map.CustomPane(POLICE_PANE, z_index=450).add_to(seoul_map)
+        group = folium.FeatureGroup(name=f"경찰서 ({len(stations)}곳)")
+        for station in stations.itertuples():
+            folium.CircleMarker(
+                [station.lat, station.lng],
+                radius=6,
+                color="#fff",
+                weight=2,
+                fill_color=POLICE_COLOR,
+                fill_opacity=1,
+                pane=POLICE_PANE,
+                tooltip=f"<b>{station.name}</b><br>{station.address}",
+            ).add_to(group)
+        group.add_to(seoul_map)
 
-        for ticks, weight in ((LAT_MINOR_TICKS, 0.7), (LAT_TICKS, 1.4)):
-            for lat in ticks:
-                self._line([[lat, WEST], [lat, EAST]], weight).add_to(seoul_map)
-        for ticks, weight in ((LNG_MINOR_TICKS, 0.7), (LNG_TICKS, 1.4)):
-            for lng in ticks:
-                self._line([[SOUTH, lng], [NORTH, lng]], weight).add_to(seoul_map)
+    def _grades(self, values: pd.Series) -> pd.Series:
+        """1위 구는 단독 등급, 나머지 구는 순위에 따라 비슷한 개수로 나눈 등급."""
+        top = len(GRADE_COLORS) - 1
+        grades = pd.Series(top, index=values.index)
+        others = values.drop(values.idxmax())
+        grades[others.index] = pd.qcut(others, top, labels=False)
+        return grades
 
-        for lat in LAT_TICKS:
-            self._text([lat, WEST], f"{lat:.1f}", (38, 8)).add_to(seoul_map)
-        for lng in LNG_TICKS:
-            self._text([SOUTH, lng], f"{lng:.1f}", (20, -6)).add_to(seoul_map)
-
-        middle_lat, middle_lng = (SOUTH + NORTH) / 2, (WEST + EAST) / 2
-        self._text([SOUTH, middle_lng], "경도", (20, -26)).add_to(seoul_map)
-        self._text([middle_lat, WEST], "위도", (74, 8), rotate=True).add_to(seoul_map)
-
-    def _line(self, points: list[list[float]], weight: float) -> folium.PolyLine:
-        return folium.PolyLine(points, color="#fff", weight=weight, interactive=False)
-
-    def _text(
-        self,
-        location: list[float],
-        text: str,
-        anchor: tuple[int, int],
-        rotate: bool = False,
-    ) -> folium.Marker:
-        transform = "transform:rotate(-90deg);" if rotate else ""
-        return folium.Marker(
-            location,
-            interactive=False,
-            icon=folium.DivIcon(
-                icon_size=(40, 16),
-                icon_anchor=anchor,
-                html=(
-                    f'<div style="{transform}text-align:center;'
-                    f'font:12px/16px sans-serif;color:#555">{text}</div>'
-                ),
-            ),
-        )
-
-    def _legend(self, label: str, values: pd.Series) -> str:
-        return (
-            f'<div style="margin-bottom:8px">{label}</div>'
-            '<div style="display:flex;gap:8px;height:130px">'
-            f'<div style="width:22px;background:linear-gradient({HIGH_COLOR},{LOW_COLOR})">'
-            "</div>"
-            '<div style="display:flex;flex-direction:column;justify-content:space-between">'
-            f"<span>높음 ({values.max():,})</span><span>낮음 ({values.min():,})</span>"
-            "</div></div>"
-        )
+    def _legend(self, label: str, values: pd.Series, grades: pd.Series) -> str:
+        ranks = values.rank(ascending=False, method="min").astype(int)
+        rows = ""
+        for grade in reversed(range(len(GRADE_COLORS))):
+            members = values[grades == grade]
+            if len(members) == 1:
+                text = f"{ranks[members.index[0]]}위 {members.index[0]} ({members.iloc[0]:,})"
+            else:
+                first, last = ranks[members.index].min(), ranks[members.index].max()
+                text = f"{first}~{last}위 ({members.min():,}~{members.max():,})"
+            rows += (
+                '<div style="display:flex;align-items:center;gap:8px;margin-top:4px">'
+                f'<span style="width:22px;height:16px;background:{GRADE_COLORS[grade]}">'
+                f"</span>{text}</div>"
+            )
+        return f"<div>{label}</div>{rows}"

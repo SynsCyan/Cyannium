@@ -1,0 +1,15 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "새 파일에 기본 클래스 넣기",
+            "type": "process",
+            "command": "${config:python.defaultInterpreterPath}",
+            "args": ["-X", "utf8", "${workspaceFolder}/.vscode/create_class.py"],
+            "isBackground": true,
+            "runOptions": { "runOn": "folderOpen" },
+            "presentation": { "reveal": "never", "panel": "dedicated" },
+            "problemMatcher": []
+        }
+    ]
+}

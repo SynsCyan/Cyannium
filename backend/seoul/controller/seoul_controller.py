@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
+from ..model.allocation_request import AllocationRequest
+from ..model.allocation_result import AllocationResult
 from ..model.seoul_model import SeoulModel
 from ..service.seoul_service import SeoulService
 
@@ -8,9 +10,29 @@ router = APIRouter(prefix="/seoul")
 seoul_service = SeoulService()
 
 
-@router.get("", response_model=SeoulModel)
+@router.get("", response_model=SeoulModel, response_model_exclude_none=True)
 def get_seoul():
     return seoul_service.get_seoul()
+
+
+# 시뮬레이션 설정의 전송 버튼이 보낸 조건으로 구별 배분 대수를 계산한다.
+@router.post("/allocation", response_model=AllocationResult)
+def post_allocation(request: AllocationRequest):
+    try:
+        return seoul_service.allocate(request)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+# 화면에서 프로그레스바로 바꾼 값을 전송 버튼으로 보내면 받는다.
+@router.post(
+    "/session", response_model=list[SeoulModel], response_model_exclude_none=True
+)
+def post_session(session: list[SeoulModel]):
+    try:
+        return seoul_service.apply_session(session)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @router.get("/map", response_class=FileResponse)
