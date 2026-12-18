@@ -160,7 +160,7 @@ async def login(data: LoginRequest):
     raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
 
 
-RECIPIENT_EMAIL = "synscyan@gmail.com"
+RECIPIENT_EMAIL = "hi@cyannium.com"
 ALLOWED_MAIL_EXTENSIONS = {
     ".png",
     ".jpg",

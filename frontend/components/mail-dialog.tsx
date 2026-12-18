@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMailStore } from "@/stores/mail-store";
 import { apiUrl } from "@/lib/api";
 
-const RECIPIENT_EMAIL = "synscyan@gmail.com";
+const RECIPIENT_EMAIL = "hi@cyannium.com";
 const MAX_ATTACHMENTS = 3;
 
 export default function MailDialog() {
