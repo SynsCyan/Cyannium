@@ -15,5 +15,7 @@
     "editor.suggestOnTriggerCharacters": true,
     "editor.wordBasedSuggestions": "matchingDocuments",
     "editor.acceptSuggestionOnEnter": "on",
-    "editor.tabCompletion": "on"
+    "editor.tabCompletion": "on",
+    "explorer.compactFolders": false,
+    "workbench.settings.editor": "json"
 }

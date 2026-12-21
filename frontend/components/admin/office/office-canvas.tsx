@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { AgentShape } from "./agent-avatar";
 import type { AgentProfile } from "./agents";
 import { VIEW, ZONE_RECTS, deskSeat, fitBubble, seatFor, type Seat } from "./layout";
@@ -183,6 +184,7 @@ export default function OfficeCanvas({
   selection: Selection;
   onSelect: (selection: Selection) => void;
 }) {
+  const router = useRouter();
   const placed = profiles.flatMap((profile, index): Placed[] => {
     const agent = agents[profile.id];
     if (!agent) return [];
@@ -271,7 +273,11 @@ export default function OfficeCanvas({
             selected={
               selection.kind === "agent" && selection.agentId === item.profile.id
             }
-            onSelect={() => onSelect({ kind: "agent", agentId: item.profile.id })}
+            onSelect={() => {
+              const { id, page } = item.profile;
+              if (page) router.push(page);
+              else onSelect({ kind: "agent", agentId: id });
+            }}
           />
         ))}
         {placed.map(({ profile, agent, seat }) => (

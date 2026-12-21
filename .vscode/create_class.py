@@ -19,8 +19,10 @@ def class_name(path: Path) -> str | None:
 
 
 def add_init(folder: Path) -> None:
-    """파이썬 파일이 있는 폴더에 빈 __init__.py를 만든다. 데이터 폴더는 제외한다."""
+    """파이썬 파일이 있는 폴더에 빈 __init__.py를 만든다. 데이터 폴더와 컨트롤러 폴더는 제외한다."""
     if {"data", "__pycache__"} & set(folder.relative_to(BACKEND).parts):
+        return
+    if folder.name == "controller":
         return
     init = folder / "__init__.py"
     if not init.exists():

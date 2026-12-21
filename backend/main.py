@@ -11,13 +11,13 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
-from admin.controller.admin_controller import router as admin_router
-from admin.controller.office_controller import router as office_router
-from auth.controller.auth_controller import router as auth_router
-from auth.service.auth_service import require_user
-from launcher.feature.controller.feature_controller import router as feature_router
-from seoul.controller.seoul_controller import router as seoul_router
-from titanic.controller.titanic_controller import router as titanic_router
+from spokes.admin.controller.admin_controller import router as admin_router
+from spokes.admin.controller.office_controller import router as office_router
+from shared.auth.controller.auth_controller import router as auth_router
+from shared.auth.service.auth_service import require_user
+from spokes.launcher.feature.controller.feature_controller import router as feature_router
+from spokes.seoul.adapter.inbound.api.v1.router.seoul_router import router as seoul_router
+from spokes.titanic.adapter.inbound.api.v1.router.titanic_router import router as titanic_router
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 

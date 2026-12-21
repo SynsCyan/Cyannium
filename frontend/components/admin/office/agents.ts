@@ -1,4 +1,4 @@
-export type Emblem = "pm" | "c" | "ni" | "um" | "plain";
+export type Emblem = "pm" | "c" | "ni" | "um" | "mail" | "persona" | "plain";
 
 export type AgentProfile = {
   id: string;
@@ -10,6 +10,8 @@ export type AgentProfile = {
   meetingSeat?: number;
   // 상태 패널에 보여 줄 바로가기
   links?: { label: string; href: string }[];
+  // 평면도에서 캐릭터를 누르면 상태 패널 대신 이 페이지로 이동한다.
+  page?: string;
 };
 
 // 여기에 한 명을 추가하면 책상, 회의실 자리, 대기실 자리가 자동으로 늘어난다.
@@ -21,7 +23,6 @@ export const AGENTS: AgentProfile[] = [
     duty: "작업을 나누고 전체 진행을 지휘합니다.",
     emblem: "pm",
     meetingSeat: 0,
-    links: [{ label: "이메일", href: "/admin/mail" }],
   },
   {
     id: "agent_dev",
@@ -46,6 +47,25 @@ export const AGENTS: AgentProfile[] = [
     duty: "문서 탐색, 요약, 참고 자료 수집을 맡습니다.",
     emblem: "um",
     meetingSeat: 1,
+  },
+  {
+    id: "agent_mail",
+    name: "Mail",
+    role: "Mail Manager",
+    duty: "메일함 확인과 메일 발송을 맡습니다.",
+    emblem: "mail",
+    meetingSeat: 4,
+    links: [{ label: "이메일", href: "/admin/mail" }],
+  },
+  {
+    id: "agent_persona",
+    name: "Persona",
+    role: "Persona Manager",
+    duty: "사주처럼 캐릭터가 응답하는 페르소나 페이지를 관리합니다.",
+    emblem: "persona",
+    meetingSeat: 5,
+    links: [{ label: "페르소나 관리", href: "/admin/persona" }],
+    page: "/admin/persona",
   },
 ];
 

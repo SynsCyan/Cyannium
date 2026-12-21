@@ -1,10 +1,12 @@
 import type { Emblem } from "./agents";
 
-// 육각 심볼 안에 들어가는 C / NI / UM 획
+// 육각 심볼 안에 들어가는 C / NI / UM / 봉투 / 별 획
 const GLYPHS: Record<Exclude<Emblem, "pm">, string> = {
   c: "M7 -6.5A9.5 9.5 0 1 0 7 6.5",
   ni: "M-9.5 6.5V-6.5L0.5 6.5V-6.5M8.5 -6.5V6.5",
   um: "M-12 -5.5V1.5A4 4 0 0 0 -4 1.5V-5.5M1.5 5.5V-5.5L6.5 1.5L11.5 -5.5V5.5",
+  mail: "M-10 -6.5H10V6.5H-10ZM-10 -6.5L0 1L10 -6.5",
+  persona: "M0 -10L2.5 -2.5L10 0L2.5 2.5L0 10L-2.5 2.5L-10 0L-2.5 -2.5Z",
   plain: "M-5 0H5M0 -5V5",
 };
 
