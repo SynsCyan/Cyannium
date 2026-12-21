@@ -1,5 +1,5 @@
 ---
-name: CN-git
+name: cn-git
 description: "깃허브에 푸시하는 명령어"
 disable-model-invocation: true
 ---

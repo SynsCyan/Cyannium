@@ -1,8 +1,10 @@
 # 파이썬 파일
+import base64
 from datetime import datetime
 import os
 from pathlib import Path
 import re
+import resend
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
@@ -10,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
 from admin.controller.admin_controller import router as admin_router
+from admin.controller.office_controller import router as office_router
 from auth.controller.auth_controller import router as auth_router
 from auth.service.auth_service import require_user
 from launcher.feature.controller.feature_controller import router as feature_router
@@ -46,58 +49,12 @@ app.include_router(feature_router, dependencies=[Depends(require_user)])
 app.include_router(seoul_router)
 app.include_router(auth_router)
 app.include_router(admin_router)
-
-CAPITALS = {
-    "한국": "서울",
-    "대한민국": "서울",
-    "미국": "워싱턴 D.C.",
-    "일본": "도쿄",
-    "중국": "베이징",
-}
-
-PLANETS = {
-    "수성": "1번째",
-    "금성": "2번째",
-    "지구": "3번째",
-    "화성": "4번째",
-    "목성": "5번째",
-    "토성": "6번째",
-    "천왕성": "7번째",
-    "해왕성": "8번째",
-}
-
-CURRENCIES = {
-    "한국": "원",
-    "미국": "달러",
-    "일본": "엔",
-    "중국": "위안",
-    "영국": "파운드",
-}
-
-# '한국 수도는 어디야?'와 같은 질문 형식
-CAPITAL_QUESTION = re.compile(
-    r"(대한민국|한국|미국|일본|중국)(?:\s*의)?\s*수도"
-    r"(?:\s*[는가])?\s*(?:어디(?:야|예요|인가요|입니까|인지\s*알려\s*줘)?|"
-    r"뭐(?:야|예요|죠)?|알려\s*줘)?\s*[?!.]*"
-)
-
-# '수성은 몇 번째야?' 또는 '수성은 어디야?'와 같은 질문 형식
-PLANET_QUESTION = re.compile(
-    r"(수성|금성|지구|화성|목성|토성|천왕성|해왕성)(?:\s*은|는)?\s*"
-    r"(?:몇\s*번째(?:야|예요|인가요|입니까)?|어디(?:야|예요|인가요|입니까|인지\s*알려\s*줘)?|"
-    r"뭐(?:야|예요|죠)?|알려\s*줘)?\s*[?!.]*"
-)
-
-# '한국 화폐는 뭐야?', '미국 통화는 뭐야?'와 같은 질문 형식으로 수정
-CURRENCIES_QUESTION = re.compile(
-    r"(한국|미국|일본|중국|영국)(?:\s*의)?\s*(?:화폐|통화|돈)(?:\s*[는가|은])?\s*"
-    r"(?:어디(?:야|예요|인가요|입니까|인지\s*알려\s*줘)?|"
-    r"뭐(?:야|예요|죠)?|알려\s*줘)?\s*[?!.]*"
-)
+app.include_router(office_router)
 
 
-class Question(BaseModel):
-    question: str
+resend.api_key = os.getenv("RESEND_API_KEY")
+
+@app.post("/send-email")
 
 
 class LoginRequest(BaseModel):
@@ -161,6 +118,9 @@ async def login(data: LoginRequest):
 
 
 RECIPIENT_EMAIL = "hi@cyannium.com"
+# 보내는 주소. Resend에서 인증한 도메인이어야 하고, MAIL_FROM 환경변수로 바꿀 수 있다.
+SENDER_EMAIL = os.getenv("MAIL_FROM", "").strip() or "CyanNium <noreply@cyannium.com>"
+MAX_MAIL_BYTES = 20 * 1024 * 1024
 ALLOWED_MAIL_EXTENSIONS = {
     ".png",
     ".jpg",
@@ -179,7 +139,7 @@ ALLOWED_MAIL_EXTENSIONS = {
 
 
 @app.post("/send-mail")
-async def send_mail(
+def send_mail(
     reply_email: str = Form(...),
     content: str = Form(...),
     files: list[UploadFile] = File(default_factory=list),
@@ -188,47 +148,43 @@ async def send_mail(
     body = content.strip()
     if not sender or not body:
         raise HTTPException(status_code=400, detail="회신받을 이메일과 내용을 입력해 주세요.")
+    if not re.fullmatch(r"[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+", sender):
+        raise HTTPException(status_code=400, detail="회신받을 이메일 주소를 확인해 주세요.")
 
     if len(files) > 3:
         raise HTTPException(status_code=400, detail="첨부파일은 최대 3개까지 첨부할 수 있습니다.")
 
-    attached_names: list[str] = []
+    attachments: list[resend.Attachment] = []
+    total_bytes = 0
     for upload in files:
         filename = upload.filename or ""
         ext = Path(filename).suffix.lower()
         if ext not in ALLOWED_MAIL_EXTENSIONS:
             raise HTTPException(status_code=400, detail="지원하지 않는 첨부파일 형식입니다.")
-        attached_names.append(filename)
+        data = upload.file.read()
+        total_bytes += len(data)
+        if total_bytes > MAX_MAIL_BYTES:
+            raise HTTPException(status_code=413, detail="첨부파일은 모두 합쳐 20MB까지 보낼 수 있습니다.")
+        attachments.append(
+            {"filename": filename, "content": base64.b64encode(data).decode("ascii")}
+        )
 
-    print(
-        f"[MAIL] to={RECIPIENT_EMAIL}, reply_to={sender}, "
-        f"files={attached_names}, time={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}, "
-        f"content={body!r}"
-    )
+    try:
+        resend.Emails.send({
+            "from": SENDER_EMAIL,
+            "to": [RECIPIENT_EMAIL],
+            "reply_to": sender,
+            "subject": f"[CyanNium 문의] {sender}",
+            "text": body,
+            "attachments": attachments,
+        })
+    except Exception as error:
+        # 자세한 원인은 서버 로그에만 남긴다.
+        print(f"[MAIL] 전송 실패: {type(error).__name__}: {error}")
+        raise HTTPException(
+            status_code=502, detail="메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."
+        ) from error
 
     return {"ok": True, "message": "메일이 전송되었습니다."}
 
 
-@app.post("/chat", dependencies=[Depends(require_user)])
-def chat(data: Question):
-    text = data.question.strip()
-    
-    # 1. 수도 질문 매칭 (CAPITALS_QUESTION -> CAPITAL_QUESTION 수정)
-    match_capital = CAPITAL_QUESTION.fullmatch(text)
-    if match_capital:
-        country = match_capital.group(1)
-        return {"answer": f"{CAPITALS[country]} 입니다."}
-
-    # 2. 행성 질문 매칭
-    match_planet = PLANET_QUESTION.fullmatch(text)
-    if match_planet:
-        planet = match_planet.group(1) # country 대신 planet으로 변경
-        return {"answer": f"{PLANETS[planet]} 입니다."}
-
-    # 3. 화폐 질문 매칭
-    match_currency = CURRENCIES_QUESTION.fullmatch(text)
-    if match_currency:
-        currency_country = match_currency.group(1) # country 대신 currency_country로 변경
-        return {"answer": f"{CURRENCIES[currency_country]} 입니다."}
-
-    return {"answer": "해당 정보가 없습니다."}

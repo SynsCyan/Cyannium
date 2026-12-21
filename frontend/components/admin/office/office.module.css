@@ -1,0 +1,114 @@
+/* 평면도 전용 색. 나머지 색은 app/globals.css의 공통 변수를 쓴다. */
+.office {
+  --wall: #c2d4d0;
+  --floor: #f7fbfa;
+  --floor-dot: #d6e3e0;
+  --zone-desk: #ecf4f2;
+  --zone-meeting: #e6f1ef;
+  --zone-lounge: #eef3f2;
+  --furniture: #ffffff;
+  --furniture-line: #b8ccc7;
+  --seat: #d9e6e3;
+  --cushion: #c8dcd7;
+  --screen-off: #c6d5d2;
+  --plant: #3aa395;
+  --plant-core: #1e6b61;
+}
+
+:global(.dark) .office {
+  --wall: #2b4246;
+  --floor: #121c20;
+  --floor-dot: #223136;
+  --zone-desk: #17252a;
+  --zone-meeting: #162328;
+  --zone-lounge: #19272c;
+  --furniture: #20343a;
+  --furniture-line: #35525a;
+  --seat: #294149;
+  --cushion: #325059;
+  --screen-off: #2f474f;
+  --plant: #2ba091;
+  --plant-core: #1a5c53;
+}
+
+.zone,
+.agent {
+  cursor: pointer;
+  outline: none;
+}
+
+.outline {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.zone:hover .outline,
+.zone:focus-visible .outline,
+.agent:hover .outline,
+.agent:focus-visible .outline,
+.selected .outline {
+  opacity: 1;
+}
+
+.mover {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.2s ease-out infinite;
+}
+
+/* 캐릭터가 자리에 도착할 즈음 연결선이 나타난다. */
+.link {
+  animation:
+    appear 0.4s ease 0.5s backwards,
+    dash 1.2s linear infinite;
+}
+
+.progress {
+  transform-origin: left;
+  animation: fill linear both;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  75%,
+  to {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mover {
+    transition: none;
+  }
+
+  .pulse,
+  .link {
+    animation: none;
+  }
+}

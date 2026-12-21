@@ -9,4 +9,4 @@ xgboost-cpu
 pandas
 supabase
 openpyxl
-xlrd
+resend

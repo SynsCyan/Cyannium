@@ -88,7 +88,7 @@ function AllocationSummary({ result }: { result: AllocationResult }) {
 
   return (
     <div className="mt-2">
-      <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+      <p className="text-sm font-semibold text-primary">
         {result.year}년{" "}
         {OPTIMAL_STRATEGIES.includes(result.strategy)
           ? "검거율을 최대로 하는 구별 배분"
@@ -203,7 +203,7 @@ export default function SimulationSettings({
               onChange={(event) =>
                 change({ [key]: event.target.valueAsNumber })
               }
-              className="h-8 w-full cursor-pointer accent-emerald-700"
+              className="h-8 w-full cursor-pointer accent-primary"
             />
           </div>
         ))}
@@ -253,7 +253,6 @@ export default function SimulationSettings({
             type="submit"
             size="lg"
             disabled={sending}
-            className="bg-emerald-800 text-white hover:bg-emerald-900"
           >
             <Send aria-hidden="true" />
             {sending ? "전송 중…" : "전송"}

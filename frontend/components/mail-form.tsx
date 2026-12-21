@@ -1,0 +1,290 @@
+"use client";
+
+import {
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import { Check, Copy, FileText, Paperclip, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { apiUrl } from "@/lib/api";
+
+const RECIPIENT_EMAIL = "hi@cyannium.com";
+const MAX_ATTACHMENTS = 3;
+
+// 팝업을 닫아도 쓰던 내용이 남도록, 입력 상태는 양식 밖에서 이 훅으로 보관한다.
+export function useMailForm() {
+  const [replyEmail, setReplyEmail] = useState("");
+  const [content, setContent] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentMessage, setSentMessage] = useState<string | null>(null);
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(RECIPIENT_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("클립보드 복사에 실패했습니다. 주소를 직접 복사해 주세요.");
+    }
+  }
+
+  function handleFilePick(event: ChangeEvent<HTMLInputElement>) {
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (!selected.length) return;
+
+    setError(null);
+    setFiles((previous) => {
+      const remaining = MAX_ATTACHMENTS - previous.length;
+      if (remaining <= 0) {
+        setError(`첨부파일은 최대 ${MAX_ATTACHMENTS}개까지 첨부할 수 있습니다.`);
+        return previous;
+      }
+      if (selected.length > remaining) {
+        setError(`최대 ${MAX_ATTACHMENTS}개까지만 첨부되어 일부 파일이 제외되었습니다.`);
+      }
+      return [...previous, ...selected.slice(0, remaining)];
+    });
+  }
+
+  function removeFile(indexToRemove: number) {
+    setFiles((previous) => previous.filter((_, index) => index !== indexToRemove));
+    setError(null);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!replyEmail.trim() || !content.trim() || sending) return;
+
+    setError(null);
+    setSentMessage(null);
+    setSending(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("reply_email", replyEmail.trim());
+      formData.append("content", content.trim());
+      for (const file of files) {
+        formData.append("files", file);
+      }
+
+      const response = await fetch(apiUrl("/send-mail"), {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.ok) {
+        throw new Error(data?.detail ?? "메일 전송에 실패했습니다.");
+      }
+
+      setSentMessage(data.message ?? "메일이 전송되었습니다.");
+      setReplyEmail("");
+      setContent("");
+      setFiles([]);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "백엔드에 연결할 수 없습니다."
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const canSubmit = replyEmail.trim().length > 0 && content.trim().length > 0 && !sending;
+
+  // 내용을 고치면 이전 전송 결과를 지운다.
+  function edit(change: () => void) {
+    change();
+    setError(null);
+    setSentMessage(null);
+  }
+
+  return {
+    replyEmail,
+    content,
+    files,
+    copied,
+    sending,
+    error,
+    sentMessage,
+    canSubmit,
+    setReplyEmail: (value: string) => edit(() => setReplyEmail(value)),
+    setContent: (value: string) => edit(() => setContent(value)),
+    handleCopyEmail,
+    handleFilePick,
+    removeFile,
+    handleSubmit,
+  };
+}
+
+export function MailForm({ mail }: { mail: ReturnType<typeof useMailForm> }) {
+  const {
+    replyEmail,
+    content,
+    files,
+    copied,
+    sending,
+    error,
+    sentMessage,
+    canSubmit,
+    setReplyEmail,
+    setContent,
+    handleCopyEmail,
+    handleFilePick,
+    removeFile,
+    handleSubmit,
+  } = mail;
+  const replyId = useId();
+  const contentId = useId();
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <div className="border-border bg-muted/30 rounded-xl border p-4">
+        <p className="text-muted-foreground text-xs">
+          받는 사람 · 클릭하면 메일 주소가 복사됩니다
+        </p>
+        <button
+          type="button"
+          onClick={handleCopyEmail}
+          className="mt-1.5 inline-flex items-center gap-2 text-base font-semibold underline-offset-4 hover:underline"
+        >
+          <span>{RECIPIENT_EMAIL}</span>
+          {copied ? (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+              <Check className="size-4" />
+              복사됨
+            </span>
+          ) : (
+            <Copy className="text-muted-foreground size-4" />
+          )}
+        </button>
+        <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
+          메일 주소를 복사해 본인 메일함에서 발송하셔도 됩니다. 아래 양식을 이용하면 CyanNium에게 바로 전송됩니다.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor={replyId}>회신받을 이메일</Label>
+          <Input
+            id={replyId}
+            type="email"
+            placeholder="you@example.com"
+            value={replyEmail}
+            onChange={(event) => setReplyEmail(event.target.value)}
+            disabled={sending}
+            required
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={contentId}>내용</Label>
+          <Textarea
+            id={contentId}
+            rows={5}
+            placeholder="전달할 내용을 입력하세요"
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+            disabled={sending}
+            required
+            className="resize-none"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-muted-foreground text-xs">
+            첨부파일 (선택, 최대 3개) — 이미지 또는 PDF/TXT/DOC/HWP 첨부 가능
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilePick}
+              className="hidden"
+            />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt,.doc,.docx,.hwp,.hwpx"
+              multiple
+              onChange={handleFilePick}
+              className="hidden"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={sending || files.length >= MAX_ATTACHMENTS}
+              onClick={() => imageInputRef.current?.click()}
+            >
+              <Paperclip className="size-3.5" />
+              이미지 선택
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={sending || files.length >= MAX_ATTACHMENTS}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <FileText className="size-3.5" />
+              파일 선택
+            </Button>
+          </div>
+
+          {files.length > 0 && (
+            <ul className="flex flex-wrap gap-2 pt-1">
+              {files.map((file, index) => (
+                <li
+                  key={`${file.name}-${file.size}-${index}`}
+                  className="border-border bg-muted/50 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs"
+                >
+                  <span className="max-w-44 truncate">{file.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeFile(index)}
+                    aria-label={`${file.name} 제거`}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="text-destructive text-sm">
+            {error}
+          </p>
+        )}
+        {sentMessage && (
+          <p role="status" className="text-sm font-medium text-primary">
+            {sentMessage}
+          </p>
+        )}
+
+        <div className="flex justify-end pt-1">
+          <Button type="submit" disabled={!canSubmit}>
+            {sending ? "전송 중..." : "보내기"}
+          </Button>
+        </div>
+      </form>
+    </>
+  );
+}

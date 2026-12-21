@@ -1,0 +1,69 @@
+import type { Emblem } from "./agents";
+
+// 육각 심볼 안에 들어가는 C / NI / UM 획
+const GLYPHS: Record<Exclude<Emblem, "pm">, string> = {
+  c: "M7 -6.5A9.5 9.5 0 1 0 7 6.5",
+  ni: "M-9.5 6.5V-6.5L0.5 6.5V-6.5M8.5 -6.5V6.5",
+  um: "M-12 -5.5V1.5A4 4 0 0 0 -4 1.5V-5.5M1.5 5.5V-5.5L6.5 1.5L11.5 -5.5V5.5",
+  plain: "M-5 0H5M0 -5V5",
+};
+
+// 동그란 안경을 쓴 골댕이
+function GoldenRetriever() {
+  return (
+    <>
+      <circle r="22" fill="#F8E9CE" stroke="#E5B96B" strokeWidth="1.5" />
+      <ellipse cx="-14" cy="-3" rx="6.2" ry="10.5" transform="rotate(14 -14 -3)" fill="#CA9647" />
+      <ellipse cx="14" cy="-3" rx="6.2" ry="10.5" transform="rotate(-14 14 -3)" fill="#CA9647" />
+      <circle r="13.5" fill="#E5B96B" />
+      <ellipse cy="5.5" rx="7" ry="5.2" fill="#F4D9A6" />
+      <ellipse cy="3.8" rx="2.6" ry="1.8" fill="#1F2937" />
+      <path d="M-2.8 7.2Q0 9.4 2.8 7.2" fill="none" stroke="#5C4018" strokeWidth="1.2" strokeLinecap="round" />
+      {[-5.2, 5.2].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="-2" r="1.4" fill="#1F2937" />
+          <circle cx={x} cy="-2" r="4.4" fill="#FFFFFF" fillOpacity="0.22" stroke="#102321" strokeWidth="1.4" />
+        </g>
+      ))}
+      <path d="M-0.8 -2H0.8" stroke="#102321" strokeWidth="1.4" />
+    </>
+  );
+}
+
+// 평면도의 svg 안에 바로 그릴 때 쓴다. 중심은 (0, 0), 반지름은 22다.
+export function AgentShape({ emblem }: { emblem: Emblem }) {
+  if (emblem === "pm") return <GoldenRetriever />;
+  return (
+    <>
+      <path
+        d="M0 -22L19 -11V11L0 22L-19 11V-11Z"
+        fill="#0D9488"
+        stroke="#0D9488"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d={GLYPHS[emblem]}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
+export function AgentAvatar({
+  emblem,
+  className,
+}: {
+  emblem: Emblem;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="-25 -25 50 50" className={className} aria-hidden="true">
+      <AgentShape emblem={emblem} />
+    </svg>
+  );
+}
