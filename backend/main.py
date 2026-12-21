@@ -54,7 +54,6 @@ app.include_router(office_router)
 
 resend.api_key = os.getenv("RESEND_API_KEY")
 
-@app.post("/send-email")
 
 
 class LoginRequest(BaseModel):
