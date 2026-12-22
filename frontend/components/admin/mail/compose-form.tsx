@@ -13,8 +13,9 @@ const MAX_ATTACHMENTS = 3;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 
 // 받은편지함과 쓰기 화면을 오가도 쓰던 내용이 남도록, 입력 상태는 화면 밖에서 이 훅으로 보관한다.
-export function useComposeForm() {
-  const [to, setTo] = useState("");
+// initialTo: 주소록에서 "메일 쓰기"로 들어오면 받는 사람을 미리 채운다.
+export function useComposeForm(initialTo = "") {
+  const [to, setTo] = useState(initialTo);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);

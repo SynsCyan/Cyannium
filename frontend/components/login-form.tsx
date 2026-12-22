@@ -119,7 +119,7 @@ export function LoginForm({
             </a>
             <h1 className="text-xl font-bold">Welcome to CyanNium</h1>
             <FieldDescription>
-              Don&apos;t have an account? <a href="#">Sign up</a>
+              Don&apos;t have an account? Ask the admin for an invite link.
             </FieldDescription>
           </div>
           <Field>

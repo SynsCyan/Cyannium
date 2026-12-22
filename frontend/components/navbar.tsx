@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Grip, LogOut, Search, ShieldCheck, User } from "lucide-react";
+import { Grip, LogOut, Search, ShieldCheck, User, UserCog } from "lucide-react";
 import sajuIcon from "@/assets/saju-icon.png";
 import NLogo from "@/components/brand/n-logo";
 import shipIcon from "@/assets/ship-icon.png";
@@ -45,6 +45,13 @@ const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
     ),
   },
 ];
+
+// 로그인한 사람의 개인 공간. 비밀번호를 바꾼다.
+const ACCOUNT_MENU_ITEM = {
+  label: "내 계정",
+  href: "/account",
+  icon: <UserCog className="size-6" strokeWidth={1.75} />,
+};
 
 const ADMIN_MENU_ITEM = {
   label: "관리자",
@@ -88,6 +95,7 @@ export default function Navbar() {
   // 로그인하면 메뉴의 로그인 자리에 로그아웃을 보여 준다.
   const menuItems = isLoggedIn
     ? [
+        ACCOUNT_MENU_ITEM,
         ...MENU_ITEMS.filter((item) => item.href !== "/login"),
         ...(isAdmin ? [ADMIN_MENU_ITEM] : []),
       ]

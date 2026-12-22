@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from shared.auth.adapter.inbound.api.v1.router.auth_router import router as auth_router
 from shared.auth.use_cases.interactors.auth_interactor import require_user
 from spokes.launcher.feature.adapter.inbound.api.v1.router.feature_router import router as feature_router
+from spokes.admin.mail.adapter.inbound.api.v1.router.contact_router import router as contact_router
 from spokes.admin.mail.adapter.inbound.api.v1.router.mail_router import router as mail_router
 from spokes.workspace.seoul.adapter.inbound.api.v1.router.seoul_router import router as seoul_router
 from spokes.workspace.titanic.adapter.inbound.api.v1.router.titanic_router import router as titanic_router
@@ -40,7 +41,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=DEFAULT_CORS_ORIGINS + EXTRA_CORS_ORIGINS,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
 app.include_router(titanic_router)
@@ -48,6 +49,7 @@ app.include_router(feature_router, dependencies=[Depends(require_user)])
 app.include_router(seoul_router)
 app.include_router(auth_router)
 app.include_router(mail_router)
+app.include_router(contact_router)
 
 
 resend.api_key = os.getenv("RESEND_API_KEY")

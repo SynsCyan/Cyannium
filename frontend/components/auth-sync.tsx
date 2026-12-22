@@ -30,7 +30,14 @@ export default function AuthSync() {
     if (!isLoggedIn) return;
     let active = true;
     authFetch("/me")
-      .then((response) => (response.ok ? response.json() : null))
+      .then(async (response) => {
+        // 403은 허용되지 않은 구글 로그인이다. 로그인 상태로 두지 않는다.
+        if (response.status === 403) {
+          await getSupabase()?.auth.signOut({ scope: "local" });
+          useAuthStore.getState().setLoggedIn(false);
+        }
+        return response.ok ? response.json() : null;
+      })
       .catch(() => null)
       .then((user) => {
         if (active) useAuthStore.getState().setAdmin(user?.is_admin === true);
