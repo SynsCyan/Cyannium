@@ -40,23 +40,27 @@ export default function HomePage() {
       <div className="cy-dot-layer" aria-hidden="true" />
 
       <main id="home" className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-5 px-5 py-6">
-        {/* 1줄: 히어로(2칸) + 골댕이 상태(1칸) */}
+        {/* 1줄: 프로젝트 3개 */}
+        <div id="projects" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-3">
+          {PROJECTS.map((project, i) => (
+            <ProjectCard key={project.href} project={project} number={i + 1} highlight={i === 0} />
+          ))}
+        </div>
+
+        {/* 2줄: 히어로(2칸) + 골댕이 상태(1칸) */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <HeroCard />
           <MascotCard />
         </div>
 
-        {/* 2줄: 오피스 미리보기(2칸) + 스택(1칸) */}
+        {/* 3줄: 오피스 미리보기(2칸) + 스택(1칸) */}
         <div id="office" className="grid scroll-mt-24 grid-cols-1 gap-5 lg:grid-cols-3">
           <OfficePreview />
           <StackCard />
         </div>
 
-        {/* 3줄: 프로젝트 3개 + 연락처 */}
-        <div id="projects" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-3">
-          {PROJECTS.map((project, i) => (
-            <ProjectCard key={project.href} project={project} number={i + 1} highlight={i === 0} />
-          ))}
+        {/* 4줄: 연락처 */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <ContactCard />
         </div>
       </main>
