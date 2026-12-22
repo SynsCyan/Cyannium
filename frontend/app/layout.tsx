@@ -14,7 +14,12 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 export const metadata: Metadata = {
   title: "CyanNium",
   icons: {
-    icon: "/logo/n.png",
+    icon: [
+      { url: "/logo/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/logo/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/logo/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/logo/apple-icon.png",
   },
 };
 
