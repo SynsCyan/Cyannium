@@ -1,4 +1,10 @@
 import ProjectCard, { type Project } from "@/components/project-card";
+import ContactCard from "@/components/home/contact-card";
+import HeroCard from "@/components/home/hero-card";
+import MascotCard from "@/components/home/mascot-card";
+import OfficePreview from "@/components/home/office-preview";
+import StackCard from "@/components/home/stack-card";
+import Toast from "@/components/home/toast";
 
 const PROJECTS: Project[] = [
   {
@@ -30,15 +36,32 @@ const PROJECTS: Project[] = [
 export default function HomePage() {
   return (
     <>
-      <main className="bg-muted dark:bg-background flex flex-1 flex-col px-6 py-10">
-        <div className="mx-auto grid w-full max-w-5xl gap-6 md:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <ProjectCard key={project.href} project={project} />
+      {/* 배경 도트 그리드 */}
+      <div className="cy-dot-layer" aria-hidden="true" />
+
+      <main id="home" className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-5 px-5 py-6">
+        {/* 1줄: 히어로(2칸) + 골댕이 상태(1칸) */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <HeroCard />
+          <MascotCard />
+        </div>
+
+        {/* 2줄: 오피스 미리보기(2칸) + 스택(1칸) */}
+        <div id="office" className="grid scroll-mt-24 grid-cols-1 gap-5 lg:grid-cols-3">
+          <OfficePreview />
+          <StackCard />
+        </div>
+
+        {/* 3줄: 프로젝트 3개 + 연락처 */}
+        <div id="projects" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-3">
+          {PROJECTS.map((project, i) => (
+            <ProjectCard key={project.href} project={project} number={i + 1} highlight={i === 0} />
           ))}
+          <ContactCard />
         </div>
       </main>
 
-      <footer className="border-border h-16 border-t" />
+      <Toast />
     </>
   );
 }

@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Grip, Home, LogOut, Search, ShieldCheck, User } from "lucide-react";
+import { Grip, LogOut, Search, ShieldCheck, User } from "lucide-react";
 import sajuIcon from "@/assets/saju-icon.png";
+import NLogo from "@/components/brand/n-logo";
 import shipIcon from "@/assets/ship-icon.png";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +52,14 @@ const ADMIN_MENU_ITEM = {
   icon: <ShieldCheck className="size-6" strokeWidth={1.75} />,
 };
 
+// 홈 화면의 각 칸으로 바로 가는 링크.
+const SECTION_LINKS = [
+  { label: "홈", href: "/#home" },
+  { label: "오피스", href: "/#office" },
+  { label: "프로젝트", href: "/#projects" },
+  { label: "연락처", href: "/#contact" },
+];
+
 const MENU_ITEM_CLASS =
   "hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors";
 
@@ -93,17 +102,29 @@ export default function Navbar() {
 
   return (
     <TooltipProvider>
-      <header className="border-border shrink-0 border-b">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
-          <nav className="flex items-center gap-2">
-            <NavTooltip label="홈">
-              <Button variant="ghost" size="lg" asChild>
-                <Link href="/" aria-label="홈">
-                  <Home className="size-5" strokeWidth={1.75} />
-                  CyanNium
-                </Link>
-              </Button>
-            </NavTooltip>
+      <header
+        className="border-border sticky top-0 z-40 shrink-0 border-b backdrop-blur-sm"
+        style={{ backgroundColor: "var(--header-bg)" }}
+      >
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5">
+          <Link href="/" aria-label="홈" className="group flex shrink-0 items-center gap-2.5">
+            <NLogo className="size-8 shrink-0" />
+            <span className="text-[15px] font-semibold tracking-tight">cyannium.com</span>
+            <span className="border-border bg-mint-badge text-mint-ink rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium">
+              v1.0
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="홈 화면 칸">
+            {SECTION_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-muted-foreground hover:bg-mint-badge hover:text-foreground rounded-lg px-3 py-1.5 transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2">
