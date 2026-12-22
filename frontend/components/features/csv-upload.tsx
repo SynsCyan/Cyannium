@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { authFetch } from "@/lib/auth-fetch";
 import { useRequireLogin } from "@/lib/use-require-login";
 
-// 백엔드 POST /features/profile 응답 구조. 키는 FeatureService.profile_file()와 일치해야 한다.
+// 백엔드 POST /features/profile 응답 구조. 키는 FeatureInteractor.profile_file()와 일치해야 한다.
 type CsvProfileResponse = {
   file_name: string;
   row_count: number;
@@ -26,7 +26,7 @@ type CsvProfileResponse = {
   preview_rows: (string | null)[][];
 };
 
-// 백엔드 POST /features/upload 응답 구조. 키는 FeatureService.save_file()와 일치해야 한다.
+// 백엔드 POST /features/upload 응답 구조. 키는 FeatureInteractor.save_file()와 일치해야 한다.
 type FileUploadResponse = {
   file_name: string;
   size_bytes: number;

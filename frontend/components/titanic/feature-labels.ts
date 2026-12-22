@@ -1,4 +1,4 @@
-// 화면 표시용 한글 레이블. key는 백엔드 TitanicModel의 속성명과 일치시킨다.
+// 화면 표시용 한글 레이블. key는 백엔드 TitanicEntity의 속성명과 일치시킨다.
 const FEATURE_LABELS: Record<string, string> = {
   passenger_id: "승객 번호",
   survived: "생존 여부",

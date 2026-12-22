@@ -13,8 +13,13 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 export const metadata: Metadata = {
   title: "CyanNium",
+  // 탭 아이콘. 푸터 로고(n.png)와는 따로 둔다.
   icons: {
-    icon: "/logo/n.png",
+    icon: [
+      { url: "/logo/favicon.ico", sizes: "any" },
+      { url: "/logo/favicon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: { url: "/logo/apple-icon.png", sizes: "180x180" },
   },
 };
 
