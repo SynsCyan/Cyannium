@@ -1,12 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Grip, LogOut, Search, ShieldCheck, User } from "lucide-react";
-import sajuIcon from "@/assets/saju-icon.png";
 import NLogo from "@/components/brand/n-logo";
-import shipIcon from "@/assets/ship-icon.png";
+import {
+  AdminIcon,
+  FeatureShipIcon,
+  GridIcon,
+  LoginIcon,
+  LogoutIcon,
+  SajuDiamondIcon,
+  SearchIcon,
+  ThemeIcon,
+} from "@/components/icons/cyannium-ui-icons";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -28,28 +34,24 @@ const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
   {
     label: "로그인",
     href: "/login",
-    icon: <User className="size-6" strokeWidth={1.75} />,
+    icon: <LoginIcon className="size-[22px]" />,
   },
   {
     label: "피처 작업",
     href: "/features",
-    icon: (
-      <Image src={shipIcon} alt="" className="size-7 object-contain dark:invert" />
-    ),
+    icon: <FeatureShipIcon className="size-[22px]" />,
   },
   {
     label: "사주",
     href: "/saju",
-    icon: (
-      <Image src={sajuIcon} alt="" className="size-6 object-contain dark:invert" />
-    ),
+    icon: <SajuDiamondIcon className="size-[22px]" />,
   },
 ];
 
 const ADMIN_MENU_ITEM = {
   label: "관리자",
   href: "/admin",
-  icon: <ShieldCheck className="size-6" strokeWidth={1.75} />,
+  icon: <AdminIcon className="size-[22px]" />,
 };
 
 // 홈 화면의 각 칸으로 바로 가는 링크.
@@ -61,7 +63,11 @@ const SECTION_LINKS = [
 ];
 
 const MENU_ITEM_CLASS =
-  "hover:bg-muted flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-xs leading-tight font-medium transition-colors";
+  "group flex flex-col items-center gap-1.5 rounded-xl border border-transparent px-1 py-3 text-center text-xs font-medium whitespace-nowrap text-[var(--icon-default)] transition-colors hover:border-primary hover:bg-surface-subtle hover:text-[var(--icon-active)]";
+
+// 헤더 오른쪽 버튼 3개(테마·검색·메뉴) 공통 모양.
+const HEADER_BUTTON_CLASS =
+  "size-9 rounded-[10px] text-[var(--icon-default)] hover:text-[var(--icon-active)] data-[state=open]:bg-surface-subtle data-[state=open]:text-[var(--icon-active)]";
 
 function NavTooltip({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -132,62 +138,48 @@ export default function Navbar() {
               <Button
                 variant="ghost"
                 size="icon-lg"
+                className={HEADER_BUTTON_CLASS}
                 aria-label={themeLabel}
                 onClick={toggleTheme}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <clipPath id="theme-half-clip">
-                      <path d="M12 3a9 9 0 0 1 0 18Z" />
-                    </clipPath>
-                  </defs>
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 3v18" />
-                  <g clipPath="url(#theme-half-clip)">
-                    <path d="M12 8.5 17.5 3" />
-                    <path d="M12 13.5 21 4.5" />
-                    <path d="M12 18.5 21 9.5" />
-                    <path d="M14 21.5 21 14.5" />
-                  </g>
-                </svg>
+                <ThemeIcon className="size-[19px]" />
               </Button>
             </NavTooltip>
             <NavTooltip label="검색">
-              <Button variant="ghost" size="icon-lg" aria-label="검색">
-                <Search className="size-5" strokeWidth={1.75} />
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                className={HEADER_BUTTON_CLASS}
+                aria-label="검색"
+              >
+                <SearchIcon className="size-[19px]" />
               </Button>
             </NavTooltip>
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <NavTooltip label="메뉴">
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon-lg" aria-label="메뉴">
-                    <Grip className="size-5" strokeWidth={1.75} />
+                  <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    className={HEADER_BUTTON_CLASS}
+                    aria-label="메뉴"
+                  >
+                    <GridIcon className="size-[19px]" />
                   </Button>
                 </PopoverTrigger>
               </NavTooltip>
               <PopoverContent
                 align="end"
-                className="w-64 gap-0 rounded-2xl p-3"
+                className="w-[296px] min-w-[288px] gap-0 rounded-2xl border p-2.5"
               >
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   {isLoggedIn && (
                     <button
                       type="button"
                       onClick={handleLogout}
                       className={`${MENU_ITEM_CLASS} cursor-pointer`}
                     >
-                      <span className="inline-flex size-8 items-center justify-center">
-                        <LogOut className="size-6" strokeWidth={1.75} />
-                      </span>
+                      <LogoutIcon className="size-[22px]" />
                       <span>로그아웃</span>
                     </button>
                   )}
@@ -198,9 +190,7 @@ export default function Navbar() {
                       onClick={closeMenu}
                       className={MENU_ITEM_CLASS}
                     >
-                      <span className="inline-flex size-8 items-center justify-center">
-                        {item.icon}
-                      </span>
+                      {item.icon}
                       <span>{item.label}</span>
                     </Link>
                   ))}
