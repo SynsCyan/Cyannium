@@ -14,7 +14,8 @@ export const THEME_STORAGE_KEY = "cyannium-theme";
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      theme: "light",
+      // 처음 온 사람에게는 다크 모드를 보여 준다.
+      theme: "dark",
       toggleTheme: () =>
         set((state) => ({ theme: state.theme === "dark" ? "light" : "dark" })),
     }),
