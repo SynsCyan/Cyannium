@@ -230,13 +230,6 @@
     background-color: var(--surface-hover);
   }
 
-  /* 로고에 마우스를 올리면 뒤쪽 민트 리본이 살짝 밝아진다 */
-  .n-logo-ribbon {
-    transition: filter 200ms ease;
-  }
-  .group:hover .n-logo-ribbon {
-    filter: brightness(1.14) saturate(1.1);
-  }
 
   .cy-pulse {
     transform-box: fill-box;

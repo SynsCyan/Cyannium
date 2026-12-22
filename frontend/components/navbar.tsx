@@ -108,7 +108,7 @@ export default function Navbar() {
       >
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5">
           <Link href="/" aria-label="홈" className="group flex shrink-0 items-center gap-2.5">
-            <NLogo className="size-8 shrink-0" />
+            <NLogo className="h-8 w-auto shrink-0" priority />
             <span className="text-[15px] font-semibold tracking-tight">cyannium.com</span>
             <span className="border-border bg-mint-badge text-mint-ink rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium">
               v1.0

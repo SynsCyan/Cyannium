@@ -354,7 +354,7 @@ export default function Footer() {
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-6 py-10 md:grid-cols-[1fr_auto_auto] md:gap-16">
         <div>
           <div className="flex items-center gap-2.5">
-            <NLogo className="size-8" />
+            <NLogo className="h-8 w-auto" />
             <span className="text-lg font-bold tracking-tight">CyanNium</span>
           </div>
           <div className="mt-5 flex items-center gap-3">

@@ -7,7 +7,7 @@ export default function HeroCard() {
   return (
     <section className="cy-card relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl p-6 sm:p-8 lg:col-span-2">
       {/* 오른쪽 아래 큰 N 워터마크 */}
-      <NLogo className="pointer-events-none absolute -right-8 -bottom-10 size-64 opacity-[0.055] select-none" />
+      <NLogo className="pointer-events-none absolute right-6 -bottom-10 h-64 w-auto opacity-[0.06] select-none" />
 
       {/* 위쪽 빗금 띠 */}
       <div className="cy-slash border-border absolute inset-x-0 top-0 h-2 border-b" />
