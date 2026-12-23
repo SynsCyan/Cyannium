@@ -16,6 +16,10 @@ from shared.auth.use_cases.interactors.auth_interactor import require_user
 from spokes.launcher.feature.adapter.inbound.api.v1.router.feature_router import router as feature_router
 from spokes.admin.mail.adapter.inbound.api.v1.router.contact_router import router as contact_router
 from spokes.admin.mail.adapter.inbound.api.v1.router.mail_router import router as mail_router
+from spokes.admin.member.adapter.inbound.api.v1.router.member_router import router as member_router
+from spokes.workspace.chat.adapter.inbound.api.v1.router.chat_router import router as chat_router
+from spokes.workspace.chat.adapter.inbound.api.v1.router.team_api_router import router as team_api_router
+from spokes.workspace.office.adapter.inbound.api.v1.router.office_router import router as office_router
 from spokes.workspace.seoul.adapter.inbound.api.v1.router.seoul_router import router as seoul_router
 from spokes.workspace.titanic.adapter.inbound.api.v1.router.titanic_router import router as titanic_router
 
@@ -50,6 +54,10 @@ app.include_router(seoul_router)
 app.include_router(auth_router)
 app.include_router(mail_router)
 app.include_router(contact_router)
+app.include_router(member_router)
+app.include_router(office_router)
+app.include_router(chat_router)
+app.include_router(team_api_router)
 
 
 resend.api_key = os.getenv("RESEND_API_KEY")
@@ -110,6 +118,8 @@ async def login(data: LoginRequest):
         or payload.get("message")
         or ""
     )
+    if "banned" in error_text.lower():
+        raise HTTPException(status_code=403, detail="이용이 정지된 계정입니다. 관리자에게 문의해 주세요.")
     if "email not confirmed" in error_text.lower():
         raise HTTPException(status_code=401, detail="이메일 인증이 완료되지 않았습니다.")
 

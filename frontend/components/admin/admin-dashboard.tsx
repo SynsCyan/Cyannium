@@ -3,19 +3,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { authFetch } from "@/lib/auth-fetch";
 import { useRequireLogin } from "@/lib/use-require-login";
+import MemberManagement from "./member/member-management";
 
 // 백엔드 /admin 응답 구조. 키는 backend/admin/model/admin_model.py와 일치해야 한다.
-type MemberList = {
-  total: number;
-  members: {
-    id: string;
-    email: string;
-    provider: string;
-    created_at: string;
-    last_sign_in_at: string | null;
-  }[];
-};
-
 type ServerStatus = {
   supabase_ok: boolean;
   can_save_files: boolean;
@@ -136,11 +126,12 @@ function DataTable({
 
 function Dashboard() {
   const status = useAdminData<ServerStatus>("/admin/status");
-  const members = useAdminData<MemberList>("/admin/members");
   const files = useAdminData<UploadedFile[]>("/admin/files");
 
   return (
     <div className="space-y-10">
+      <MemberManagement />
+
       <Section title="서버 상태" result={status}>
         {(data) => (
           <DataTable
@@ -162,31 +153,6 @@ function Dashboard() {
               })),
             ]}
           />
-        )}
-      </Section>
-
-      <Section title="회원 목록" result={members}>
-        {(data) => (
-          <>
-            <p className="text-muted-foreground text-sm">
-              전체 {data.total}명
-              {data.total > data.members.length &&
-                ` 중 ${data.members.length}명만 표시합니다.`}
-            </p>
-            <DataTable
-              label="회원 목록"
-              columns={["이메일", "가입 방법", "가입일", "마지막 로그인"]}
-              rows={data.members.map((member) => ({
-                key: member.id,
-                cells: [
-                  member.email || "-",
-                  member.provider || "-",
-                  formatDate(member.created_at),
-                  formatDate(member.last_sign_in_at),
-                ],
-              }))}
-            />
-          </>
         )}
       </Section>
 

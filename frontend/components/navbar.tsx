@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { UserCog } from "lucide-react";
+import { Building2, UserCog } from "lucide-react";
 import NLogo from "@/components/brand/n-logo";
 import {
   AdminIcon,
@@ -49,6 +49,13 @@ const MENU_ITEMS: { label: string; href: string; icon: ReactNode }[] = [
   },
 ];
 
+// 팀원이 접속 상태를 보는 화면.
+const OFFICE_MENU_ITEM = {
+  label: "오피스",
+  href: "/office",
+  icon: <Building2 className="size-[22px]" strokeWidth={1.75} />,
+};
+
 // 로그인한 사람의 개인 공간. 비밀번호를 바꾼다.
 const ACCOUNT_MENU_ITEM = {
   label: "내 계정",
@@ -62,10 +69,10 @@ const ADMIN_MENU_ITEM = {
   icon: <AdminIcon className="size-[22px]" />,
 };
 
-// 홈 화면의 각 칸으로 바로 가는 링크.
+// 홈 화면의 각 칸으로 바로 가는 링크. 오피스는 4팀 오피스 화면으로 간다.
 const SECTION_LINKS = [
   { label: "홈", href: "/#home" },
-  { label: "오피스", href: "/#office" },
+  { label: "오피스", href: "/office" },
   { label: "프로젝트", href: "/#projects" },
   { label: "연락처", href: "/#contact" },
 ];
@@ -102,6 +109,7 @@ export default function Navbar() {
   // 로그인하면 메뉴의 로그인 자리에 로그아웃을 보여 준다.
   const menuItems = isLoggedIn
     ? [
+        OFFICE_MENU_ITEM,
         ACCOUNT_MENU_ITEM,
         ...MENU_ITEMS.filter((item) => item.href !== "/login"),
         ...(isAdmin ? [ADMIN_MENU_ITEM] : []),
@@ -130,7 +138,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="홈 화면 칸">
+          <nav className="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="주요 메뉴">
             {SECTION_LINKS.map((link) => (
               <Link
                 key={link.href}

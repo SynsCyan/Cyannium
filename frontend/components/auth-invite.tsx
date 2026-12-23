@@ -79,7 +79,7 @@ export default function AuthInvite() {
       return;
     }
     useAuthStore.getState().setLoggedIn(true);
-    router.replace("/chat");
+    router.replace("/office");
   }
 
   if (step.kind === "checking") {

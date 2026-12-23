@@ -13,10 +13,11 @@ export const ZONE_RECTS: Record<
 };
 
 // 인원이 늘면 자리 간격이 좁아지는 만큼 캐릭터와 가구도 작아진다.
+// 이름과 말풍선 글자는 줄이지 않으므로 bubbleWidth는 축소 전 평면도 기준 폭이다.
 export type Seat = { x: number; y: number; scale: number; bubbleWidth: number };
 
 const DESK_ROW = 144;
-const MEETING_ROW = 97;
+const MEETING_ROW = 116;
 
 export function deskSeat(index: number, total: number): Seat {
   const columns = total <= 4 ? 2 : total <= 6 ? 3 : 4;
@@ -28,7 +29,7 @@ export function deskSeat(index: number, total: number): Seat {
     x: 32 + columnWidth * ((index % columns) + 0.5),
     y: 64 + rowHeight * Math.floor(index / columns) + 56 * scale,
     scale,
-    bubbleWidth: Math.min(180, columnWidth / scale - 8),
+    bubbleWidth: Math.min(180, columnWidth - 8),
   };
 }
 
@@ -40,18 +41,18 @@ function meetingSeat(seat: number, total: number): Seat {
     x: seat % 2 === 0 ? 658 : 806,
     y: 112 + rowHeight * Math.floor(seat / 2) + 59 * scale,
     scale,
-    bubbleWidth: 142 / scale,
+    bubbleWidth: 142,
   };
 }
 
 function loungeSeat(index: number, total: number): Seat {
-  const gap = 500 / Math.max(3, total - 1);
+  const gap = 540 / Math.max(3, total - 1);
   const scale = Math.min(1, gap / 140);
   return {
-    x: 125 + gap * index,
+    x: 105 + gap * index,
     y: 474,
     scale,
-    bubbleWidth: Math.min(160, gap / scale - 6),
+    bubbleWidth: Math.min(160, gap - 2),
   };
 }
 
@@ -68,11 +69,12 @@ export function seatFor(
   return loungeSeat(index, total);
 }
 
-const BUBBLE_FONT = 10.4;
-const BUBBLE_PADDING = 32;
+export const BUBBLE_FONT = 12;
+const BUBBLE_PADDING = 25;
 
-// 한글은 글자 크기만큼, 영문과 숫자는 그 60%만큼 자리를 차지한다고 본다.
+// 한글은 글자 크기만큼, 영문과 숫자는 그 60%, 띄어쓰기는 35%만큼 자리를 차지한다고 본다.
 function charWidth(char: string): number {
+  if (char === " ") return BUBBLE_FONT * 0.35;
   return char.charCodeAt(0) > 0x1100 ? BUBBLE_FONT : BUBBLE_FONT * 0.6;
 }
 
@@ -81,14 +83,16 @@ export function fitBubble(
   message: string,
   maxWidth: number
 ): { text: string; width: number } {
+  const chars = [...message];
+  const fullWidth = chars.reduce((sum, char) => sum + charWidth(char), BUBBLE_PADDING);
+  if (fullWidth <= maxWidth) return { text: message, width: fullWidth };
+
   let text = "";
-  let width = BUBBLE_PADDING;
-  for (const char of message) {
-    if (width + charWidth(char) > maxWidth - BUBBLE_FONT) {
-      return { text: `${text.trimEnd()}…`, width: width + BUBBLE_FONT };
-    }
+  let width = BUBBLE_PADDING + BUBBLE_FONT;
+  for (const char of chars) {
+    if (width + charWidth(char) > maxWidth) break;
     text += char;
     width += charWidth(char);
   }
-  return { text, width };
+  return { text: `${text.trimEnd()}…`, width };
 }

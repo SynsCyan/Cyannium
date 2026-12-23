@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { authFetch } from "@/lib/auth-fetch";
+import { landingPath } from "@/lib/landing-path";
 import { getSupabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -17,6 +18,7 @@ export default function AuthCallback() {
 
   useEffect(() => {
     let active = true;
+    let path = landingPath(null);
 
     // 성공하면 null, 실패하면 보여 줄 문구를 돌려준다.
     async function finishLogin(): Promise<string | null> {
@@ -34,6 +36,7 @@ export default function AuthCallback() {
         await supabase.auth.signOut({ scope: "local" });
         return body?.detail ?? "구글 로그인은 허용된 계정만 사용할 수 있습니다.";
       }
+      if (me.ok) path = landingPath(await me.json());
       return null;
     }
 
@@ -46,7 +49,7 @@ export default function AuthCallback() {
           return;
         }
         useAuthStore.getState().setLoggedIn(true);
-        router.replace("/chat");
+        router.replace(path);
       });
 
     return () => {

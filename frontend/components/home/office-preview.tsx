@@ -186,10 +186,10 @@ export default function OfficePreview() {
           {log}
         </span>
         <Link
-          href="/admin"
+          href="/office"
           className="text-mint-ink font-mono text-[11px] font-semibold hover:underline"
         >
-          관리자 오피스 보기 →
+          팀 오피스 보기 →
         </Link>
       </div>
     </section>

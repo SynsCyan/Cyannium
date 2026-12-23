@@ -1,4 +1,5 @@
 import base64
+from datetime import datetime, timezone
 import json
 import os
 
@@ -15,6 +16,18 @@ def _admin_emails() -> set[str]:
     """관리자 이메일. ADMIN_EMAILS 환경변수에 쉼표로 구분해 지정하고, 없으면 관리자도 없다."""
     emails = os.getenv("ADMIN_EMAILS", "").split(",")
     return {email.strip().lower() for email in emails if email.strip()}
+
+
+def is_admin_email(email: str) -> bool:
+    return email.strip().lower() in _admin_emails()
+
+
+BANNED = "이용이 정지된 계정입니다. 관리자에게 문의해 주세요."
+
+
+def _is_banned(user: dict) -> bool:
+    banned_until = user.get("banned_until")
+    return bool(banned_until) and datetime.fromisoformat(banned_until) > datetime.now(timezone.utc)
 
 
 GOOGLE_BLOCKED = "구글 로그인은 허용된 계정만 사용할 수 있습니다. 가입 링크로 만든 계정은 이메일과 비밀번호로 로그인해 주세요."
@@ -62,19 +75,25 @@ def require_user(
         )
     except httpx.RequestError as error:
         raise HTTPException(status_code=503, detail="로그인을 확인할 수 없습니다.") from error
+    if response.status_code == 403 and "user_banned" in response.text:
+        raise HTTPException(status_code=401, detail=BANNED)
     if response.status_code in (401, 403):
         raise HTTPException(status_code=401, detail="로그인이 만료되었습니다. 다시 로그인해 주세요.")
     if response.status_code != 200:
         raise HTTPException(status_code=503, detail="로그인을 확인할 수 없습니다.")
 
     user = response.json()
+    # 정지하기 전에 받은 로그인 토큰도 바로 막는다.
+    if _is_banned(user):
+        raise HTTPException(status_code=401, detail=BANNED)
     email = user.get("email") or ""
     # 구글 로그인은 허용한 계정만 쓴다. 다른 사람은 가입 링크로 만든 계정으로 로그인해야 한다.
     if _signed_in_with_google(credentials.credentials, user) and email.lower() not in _google_login_emails():
         raise HTTPException(status_code=403, detail=GOOGLE_BLOCKED)
     # 인증을 마치지 않은 이메일로는 관리자가 될 수 없다.
-    is_admin = bool(user.get("email_confirmed_at")) and email.lower() in _admin_emails()
-    return AuthUser(id=user["id"], email=email, is_admin=is_admin)
+    email_confirmed = bool(user.get("email_confirmed_at"))
+    is_admin = email_confirmed and email.lower() in _admin_emails()
+    return AuthUser(id=user["id"], email=email, email_confirmed=email_confirmed, is_admin=is_admin)
 
 
 def require_admin(user: AuthUser = Depends(require_user)) -> AuthUser:

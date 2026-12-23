@@ -5,4 +5,5 @@ from pydantic import BaseModel
 class AuthUser(BaseModel):
     id: str
     email: str
+    email_confirmed: bool
     is_admin: bool

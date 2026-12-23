@@ -1,6 +1,6 @@
 import type { Seat } from "./layout";
 
-const LINE = { stroke: "var(--furniture-line)", strokeWidth: 1.4 };
+export const LINE = { stroke: "var(--furniture-line)", strokeWidth: 1.4 };
 
 export function Desk({
   seat,
@@ -22,14 +22,14 @@ export function Desk({
       <rect x={width / 2 - 48} y="-12" width="36" height="10" rx="3" fill={screen} />
       <circle cx={-width / 2 + 24} cy="20" r="6.5" fill="var(--muted)" {...LINE} />
       <rect x={width / 2 - 34} y="10" width="20" height="24" rx="3" fill="var(--muted)" {...LINE} />
-      <text y="62" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--muted-foreground)">
+      <text y="62" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--muted-foreground)">
         {label}
       </text>
     </g>
   );
 }
 
-function Plant({ x, y }: { x: number; y: number }) {
+export function Plant({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <circle r="15" fill="var(--cushion)" />
@@ -46,7 +46,7 @@ export function MeetingFurniture({ title }: { title: string }) {
   return (
     <>
       <rect x="612" y="68" width="240" height="32" rx="7" fill="var(--furniture)" {...LINE} />
-      <text x="732" y="88.5" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--foreground)">
+      <text x="732" y="88.5" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--foreground)">
         {title}
       </text>
       <rect x="684" y="138" width="96" height="172" rx="22" fill="var(--furniture)" {...LINE} />
@@ -56,7 +56,7 @@ export function MeetingFurniture({ title }: { title: string }) {
   );
 }
 
-function Sofa({ x }: { x: number }) {
+export function Sofa({ x }: { x: number }) {
   return (
     <g transform={`translate(${x} 450)`}>
       <rect width="250" height="48" rx="12" fill="var(--seat)" {...LINE} />
@@ -80,7 +80,7 @@ export function LoungeFurniture() {
         <rect x="24" y="18" width="28" height="8" rx="2" fill="var(--cushion)" />
         <circle cx="86" cy="27" r="7" fill="var(--muted)" {...LINE} />
         <circle cx="112" cy="27" r="7" fill="var(--muted)" {...LINE} />
-        <text x="70" y="72" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--muted-foreground)">
+        <text x="70" y="73" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--muted-foreground)">
           커피 바
         </text>
       </g>
