@@ -2,7 +2,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AgentShape } from "./agent-avatar";
 import type { AgentProfile } from "./agents";
-import { VIEW, ZONE_RECTS, deskSeat, fitBubble, seatFor, type Seat } from "./layout";
+import { BUBBLE_FONT, VIEW, ZONE_RECTS, deskSeat, fitBubble, seatFor, type Seat } from "./layout";
 import { Desk, LoungeFurniture, MeetingFurniture } from "./office-furniture";
 import styles from "./office.module.css";
 import {
@@ -34,6 +34,11 @@ function pressable(onPress: () => void) {
 
 function moveTo({ x, y, scale }: Seat) {
   return { transform: `translate(${x}px, ${y}px) scale(${scale})` };
+}
+
+// 캐릭터가 작아져도 글자는 같은 크기로 보이도록 축소를 되돌린다.
+function unscaledAt(y: number, { scale }: Seat) {
+  return `translate(0 ${y}) scale(${1 / scale})`;
 }
 
 function screenColor(agent: AgentState | undefined): string {
@@ -98,7 +103,7 @@ function AgentMarker({
   onSelect: () => void;
 }) {
   const { color, label } = STATUS_INFO[agent.status];
-  const nameWidth = Math.max(44, profile.name.length * 6 + 14);
+  const nameWidth = Math.max(44, profile.name.length * 7.2 + 14);
   return (
     <g
       className={`${styles.mover} ${styles.agent} ${selected ? styles.selected : ""}`}
@@ -124,19 +129,21 @@ function AgentMarker({
         <AgentShape emblem={profile.emblem} />
       </g>
       <StatusBadge status={agent.status} />
-      <rect
-        x={-nameWidth / 2}
-        y="21"
-        width={nameWidth}
-        height="16"
-        rx="8"
-        fill="var(--card)"
-        stroke="var(--furniture-line)"
-        strokeWidth="1.2"
-      />
-      <text y="32.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--foreground)">
-        {profile.name}
-      </text>
+      <g transform={unscaledAt(29, seat)}>
+        <rect
+          x={-nameWidth / 2}
+          y="-9"
+          width={nameWidth}
+          height="18"
+          rx="9"
+          fill="var(--card)"
+          stroke="var(--furniture-line)"
+          strokeWidth="1.2"
+        />
+        <text y="4.2" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--foreground)">
+          {profile.name}
+        </text>
+      </g>
     </g>
   );
 }
@@ -153,20 +160,22 @@ function Bubble({ agent, seat }: { agent: AgentState; seat: Seat }) {
       pointerEvents="none"
       aria-hidden="true"
     >
-      <rect
-        x={-width / 2}
-        y="-58"
-        width={width}
-        height="23"
-        rx="11.5"
-        fill="var(--card)"
-        stroke={agent.status === "error" ? color : "var(--furniture-line)"}
-        strokeWidth="1.3"
-      />
-      <circle cx={-width / 2 + 12} cy="-46.5" r="3.5" fill={color} />
-      <text x={-width / 2 + 20} y="-42.8" fontSize="10.4" fontWeight="600" fill="var(--foreground)">
-        {text}
-      </text>
+      <g transform={unscaledAt(-46.5, seat)}>
+        <rect
+          x={-width / 2}
+          y="-12"
+          width={width}
+          height="24"
+          rx="12"
+          fill="var(--card)"
+          stroke={agent.status === "error" ? color : "var(--furniture-line)"}
+          strokeWidth="1.3"
+        />
+        <circle cx={-width / 2 + 10} r="3.5" fill={color} />
+        <text x={-width / 2 + 17} y="4.2" fontSize={BUBBLE_FONT} fontWeight="600" fill="var(--foreground)">
+          {text}
+        </text>
+      </g>
     </g>
   );
 }
@@ -254,7 +263,7 @@ export default function OfficeCanvas({
                 strokeWidth="2"
                 strokeDasharray="6 4"
               />
-              <text x={x + 20} y={y + 26} fontSize="13" fontWeight="700" fill="var(--foreground)">
+              <text x={x + 20} y={y + 26} fontSize="15" fontWeight="700" fill="var(--foreground)">
                 {ZONE_INFO[zone].name}
                 <tspan fontWeight="500" fill="var(--muted-foreground)">
                   {` · ${ZONE_INFO[zone].label}`}

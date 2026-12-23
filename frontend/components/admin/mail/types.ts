@@ -74,3 +74,14 @@ export function emailAddress(value: string): string {
   const match = value.match(/<([^>]+)>/);
   return (match ? match[1] : value).trim();
 }
+
+// 주소록 한 사람. 키는 backend/spokes/admin/mail/.../schema/contact_schema.py와 일치해야 한다.
+export type Contact = {
+  id: number;
+  name: string;
+  email: string;
+  team: string;
+  role: string;
+};
+
+export type ContactInput = Omit<Contact, "id">;

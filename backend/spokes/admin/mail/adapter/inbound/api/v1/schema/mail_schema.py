@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class MailAttachmentResponse(BaseModel):
@@ -46,3 +46,8 @@ class SendMailResponse(BaseModel):
     ok: bool
     id: str
     message: str
+
+
+# POST /admin/mail/invite
+class InviteRequest(BaseModel):
+    email: str = Field(..., max_length=320)

@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { useAuthStore } from "@/stores/auth-store"
 import { apiUrl } from "@/lib/api"
+import { authFetch } from "@/lib/auth-fetch"
+import { landingPath } from "@/lib/landing-path"
 import { getSupabase } from "@/lib/supabase"
 
 // 이메일 로그인은 FastAPI(/login)를 거친다. 백엔드가 2xx + ok를 반환해야 성공으로 처리한다.
@@ -76,8 +78,11 @@ export function LoginForm({
     setSubmitting(true)
     try {
       await requestLogin(email.trim(), password)
+      const user = await authFetch("/me")
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null)
       setLoggedIn(true)
-      router.push("/chat")
+      router.push(landingPath(user))
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "로그인에 실패했습니다."
@@ -119,7 +124,7 @@ export function LoginForm({
             </a>
             <h1 className="text-xl font-bold">Welcome to CyanNium</h1>
             <FieldDescription>
-              Don&apos;t have an account? <a href="#">Sign up</a>
+              Don&apos;t have an account? Ask the admin for an invite link.
             </FieldDescription>
           </div>
           <Field>
