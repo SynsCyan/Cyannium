@@ -104,6 +104,19 @@
     --dot-color: rgba(10, 71, 72, 0.14);
     --slash-color: rgba(13, 148, 136, 0.08);
 
+    /* 아이콘 색 (잼민이 아이콘 시안) */
+    --icon-default: #0a4748;
+    --icon-active: #0d9488;
+    --duo-fill: rgba(13, 148, 136, 0.14);
+    --social-bg: #e6f2f0;
+    --social-border: #c4dad6;
+    --social-fg: #0a4748;
+    --social-hover-bg: #0a4748;
+    --social-hover-fg: #ccfbf1;
+    --tool-default: #2e5250;
+    --tool-hover: #0d9488;
+    --cutout-bg: #f3f8f7;
+
     /* N 로고 색 */
     --n-pillar-top: #0a4748;
     --n-pillar-bot: #073334;
@@ -166,6 +179,18 @@
     --header-bg: rgba(9, 17, 18, 0.88);
     --dot-color: rgba(125, 240, 232, 0.12);
     --slash-color: rgba(20, 184, 166, 0.09);
+
+    --icon-default: #cfe5e3;
+    --icon-active: #7df0e8;
+    --duo-fill: rgba(125, 240, 232, 0.16);
+    --social-bg: #0e1a1c;
+    --social-border: #214145;
+    --social-fg: #7df0e8;
+    --social-hover-bg: #0b4e4f;
+    --social-hover-fg: #d1fae5;
+    --tool-default: #7ca2a0;
+    --tool-hover: #7df0e8;
+    --cutout-bg: #091112;
 
     --n-pillar-top: #0b4e4f;
     --n-pillar-bot: #083839;
@@ -243,6 +268,11 @@
     cursor: pointer;
     transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+}
+
+/* 아이콘 듀오톤 채움 */
+.duo-fill {
+  fill: var(--duo-fill);
 }
 
 @keyframes cy-soft-pulse {
