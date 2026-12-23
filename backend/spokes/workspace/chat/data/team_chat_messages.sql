@@ -6,7 +6,8 @@ create table if not exists public.team_chat_messages (
   sender_id bigint not null,
   sender_name text not null,
   sender_nickname text not null default '',
-  body text not null check (char_length(body) between 1 and 2000)
+  -- 백엔드가 암호화한 글(enc:v1:...). 2000자를 암호화하면 1만 자를 넘을 수 있다.
+  body text not null check (char_length(body) between 1 and 12000)
 );
 
 alter table public.team_chat_messages enable row level security;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { UserPlus } from "lucide-react";
+import { BookUser, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +15,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authFetch } from "@/lib/auth-fetch";
+import InviteContactList from "./invite-contact-list";
 import { errorMessage } from "./types";
 
 type Result = { ok: boolean; message: string };
@@ -23,29 +24,39 @@ type Result = { ok: boolean; message: string };
 export default function InviteDialog() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);
+  const [bookOpen, setBookOpen] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState<string | null>(null);
+  const [sentEmails, setSentEmails] = useState<ReadonlySet<string>>(new Set());
   const [result, setResult] = useState<Result | null>(null);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!email.trim() || sending) return;
-    setSending(true);
+  const sending = sendingEmail !== null;
+
+  async function sendInvite(target: string): Promise<boolean> {
+    if (!target || sending) return false;
+    setSendingEmail(target);
     setResult(null);
     try {
       const response = await authFetch("/admin/mail/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: target }),
       });
       if (!response.ok) throw new Error(await errorMessage(response, "가입 링크를 보내지 못했습니다."));
       const data: { message: string } = await response.json();
       setResult({ ok: true, message: data.message });
-      setEmail("");
+      setSentEmails((prev) => new Set(prev).add(target));
+      return true;
     } catch (err) {
       setResult({ ok: false, message: err instanceof Error ? err.message : "백엔드에 연결할 수 없습니다." });
+      return false;
     } finally {
-      setSending(false);
+      setSendingEmail(null);
     }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (await sendInvite(email.trim())) setEmail("");
   }
 
   return (
@@ -53,7 +64,11 @@ export default function InviteDialog() {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setResult(null);
+        if (!next) {
+          setResult(null);
+          setBookOpen(false);
+          setSentEmails(new Set());
+        }
       }}
     >
       <DialogTrigger asChild>
@@ -72,19 +87,28 @@ export default function InviteDialog() {
           </DialogHeader>
           <Field>
             <FieldLabel htmlFor="invite-email">받는 사람 이메일</FieldLabel>
-            <Input
-              id="invite-email"
-              type="email"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setResult(null);
-              }}
-              disabled={sending}
-              required
-            />
+            <div className="flex gap-2">
+              <Input
+                id="invite-email"
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setResult(null);
+                }}
+                disabled={sending}
+                required
+              />
+              <Button type="button" variant="outline" aria-expanded={bookOpen} onClick={() => setBookOpen((prev) => !prev)}>
+                <BookUser aria-hidden="true" />
+                주소록
+              </Button>
+            </div>
           </Field>
+          {bookOpen && (
+            <InviteContactList sendingEmail={sendingEmail} sentEmails={sentEmails} onSend={(target) => void sendInvite(target)} />
+          )}
           {result && (
             <p
               role={result.ok ? "status" : "alert"}
