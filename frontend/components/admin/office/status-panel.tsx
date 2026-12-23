@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AgentAvatar } from "./agent-avatar";
-import type { AgentProfile } from "./agents";
+import { isDeskOnly, type AgentProfile } from "./agents";
 import {
   STATUSES,
   STATUS_INFO,
@@ -95,6 +95,7 @@ function MessageForm({
 
 function AgentControls({ agent, office }: { agent: AgentState; office: Office }) {
   const { state, actions } = office;
+  const deskOnly = isDeskOnly(agent.agent_id);
   if (state.mode === "sse") {
     return (
       <p className="text-muted-foreground text-xs break-keep">
@@ -130,12 +131,14 @@ function AgentControls({ agent, office }: { agent: AgentState; office: Office })
               size="sm"
               className={CHOICE_CLASS}
               aria-pressed={agent.zone === zone}
+              disabled={deskOnly && zone !== "desk"}
               onClick={() => actions.edit(agent.agent_id, { zone })}
             >
               {ZONE_INFO[zone].name}
             </Button>
           ))}
         </div>
+        {deskOnly && <p className="text-muted-foreground text-xs">이 에이전트는 항상 데스크에 있습니다.</p>}
       </Field>
       <Field label="메시지 바꾸기">
         {/* 메시지가 다른 이유로 바뀌면 입력칸도 새 메시지로 다시 시작한다. */}

@@ -22,7 +22,8 @@ export function Desk({
       <rect x={width / 2 - 48} y="-12" width="36" height="10" rx="3" fill={screen} />
       <circle cx={-width / 2 + 24} cy="20" r="6.5" fill="var(--muted)" {...LINE} />
       <rect x={width / 2 - 34} y="10" width="20" height="24" rx="3" fill="var(--muted)" {...LINE} />
-      <text y="62" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--muted-foreground)">
+      {/* 책상이 작아져도 이름은 같은 크기로 보이게 한다. */}
+      <text y={48 + 14 / Math.min(1, seat.scale)} textAnchor="middle" fontSize={12.5 / Math.min(1, seat.scale)} fontWeight="600" fill="var(--muted-foreground)">
         {label}
       </text>
     </g>

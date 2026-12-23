@@ -69,6 +69,11 @@ export function seatFor(
   return loungeSeat(index, total);
 }
 
+// 캐릭터 아래 이름표의 폭
+export function nameWidth(name: string): number {
+  return Math.max(44, name.length * 7.2 + 14);
+}
+
 export const BUBBLE_FONT = 12;
 const BUBBLE_PADDING = 25;
 
