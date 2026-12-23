@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-11",
+  "title": "타이타닉 승객 모델과 학습 데이터 화면",
+  "period": "12월 11일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "Passenger 생성자에 승객 속성 추가 (Sex→Gender)",
+      "commit": "bca6897",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/bca6897db72d1d581ec0fdf411c062416fabbfb2"
+    },
+    {
+      "text": "학습 데이터 페이지 추가와 Passenger 속성 snake_case 전환",
+      "commit": "5adff59",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/5adff59250e03c0c0f140bf31a1a4523766dd48c"
+    },
+    {
+      "text": "Passenger 인코딩 메소드와 학습 데이터 테이블 추가",
+      "commit": "b158213",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/b1582137789b968c65150a7cc90ddc4862f01c29"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

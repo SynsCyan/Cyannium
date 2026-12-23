@@ -18,6 +18,7 @@ from spokes.admin.mail.adapter.inbound.api.v1.router.contact_router import route
 from spokes.admin.mail.adapter.inbound.api.v1.router.mail_router import router as mail_router
 from spokes.admin.member.adapter.inbound.api.v1.router.member_router import router as member_router
 from spokes.workspace.chat.adapter.inbound.api.v1.router.chat_router import router as chat_router
+from spokes.workspace.dev_report.adapter.inbound.api.v1.router.dev_report_router import router as dev_report_router
 from spokes.workspace.chat.adapter.inbound.api.v1.router.team_api_router import router as team_api_router
 from spokes.workspace.office.adapter.inbound.api.v1.router.office_router import router as office_router
 from spokes.workspace.seoul.adapter.inbound.api.v1.router.seoul_router import router as seoul_router
@@ -58,6 +59,7 @@ app.include_router(member_router)
 app.include_router(office_router)
 app.include_router(chat_router)
 app.include_router(team_api_router)
+app.include_router(dev_report_router)
 
 
 resend.api_key = os.getenv("RESEND_API_KEY")

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-18",
+  "title": "서울 CCTV 배분 시뮬레이션과 메일 주소 변경",
+  "period": "12월 18일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "이메일 보내기의 받는 주소를 hi@cyannium.com으로 변경",
+      "commit": "6fe51fc",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/6fe51fcbdf749726fd0836e61e63151d393b6f8c"
+    },
+    {
+      "text": "서울 CCTV 배분 시뮬레이션과 지도 화면 추가, saju를 persona로 변경",
+      "commit": "b23b675",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/b23b67548b9c1d46d299dc6c9f9622061f53ae01"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

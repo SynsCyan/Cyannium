@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-23",
+  "title": "4팀 오피스·팀 채팅·채팅 암호화",
+  "period": "12월 23일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "4팀 오피스와 팀 채팅, 회원 관리 추가하고 관리자 화면 잠금",
+      "commit": "af31f35",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/af31f35bbe6f44bcd42b1d8a0b49f2387c7ba354"
+    },
+    {
+      "text": "채팅 글을 암호화해 저장하도록 추가",
+      "commit": "4bd31e6",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/4bd31e6774576a010d497ed796ebb652450b66e0"
+    },
+    {
+      "text": "가입 링크 창에 주소록 발송 추가",
+      "commit": "62e1918",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/62e1918999447299d36b1e49f8b7fe0a0a42c2c8"
+    }
+  ],
+  "not_done": [
+    {
+      "text": "아침 7시 개발 보고 메일이 저장소를 읽지 못함(HTTP 403). 루틴이 이 작업을 깨워 쓰는 방식으로 바꿔 다시 시험 중"
+    }
+  ],
+  "next": [
+    {
+      "text": "게임 개발실(관리자 오피스)에 개발 보고 칸 붙이기: 미리보기 확인 후 main에 합치기"
+    },
+    {
+      "text": "내일부터 아침 7시 보고가 이 폴더에 그날 보고 파일을 더하도록 연결하기"
+    }
+  ]
+}

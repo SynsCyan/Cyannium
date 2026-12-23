@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-16",
+  "title": "백엔드 배포 용량 줄이기와 예측 API",
+  "period": "12월 16일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "백엔드 배포 용량 줄이기 (xgboost를 xgboost-cpu로, 안 쓰는 seaborn 제거)",
+      "commit": "adfee7d",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/adfee7d9eeaf0bb96ceef24ffe81d88762f7f488"
+    },
+    {
+      "text": "피처 CSV 변환·미리보기와 타이타닉 생존 예측 API 추가",
+      "commit": "b4a93ba",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/b4a93ba4b4fd16f1ccea2991af4a91e177872b61"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

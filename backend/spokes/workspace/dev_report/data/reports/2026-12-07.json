@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07",
+  "title": "저장소 첫 업로드",
+  "period": "12월 7일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "업데이트 (커밋 메시지에 설명 없음)",
+      "commit": "b5f96a3",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/b5f96a3da30b929bc57ac58734990703fbaa73a1"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

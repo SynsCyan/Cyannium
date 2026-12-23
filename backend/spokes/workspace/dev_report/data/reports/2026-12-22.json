@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-22",
+  "title": "메인 화면 리뉴얼·아이콘 통일·가입 초대",
+  "period": "12월 22일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "탭 아이콘을 새 N 로고로 교체",
+      "commit": "dc5478c",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/dc5478c8d37e8dba9cea0f5ae4aa520861d6bcdc"
+    },
+    {
+      "text": "메인 화면을 N 로고 색의 벤토 그리드로 리뉴얼",
+      "commit": "634aed8",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/634aed860de15dbf4406b5de8dc4ae8d4f964f27"
+    },
+    {
+      "text": "백엔드 헥사고날 리팩토링과 관리자 메일 수신함 추가",
+      "commit": "33cf351",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/33cf3517090ee165379735e657e92e9b5ab3811b"
+    },
+    {
+      "text": "쓰지 않는 예시 메일·페이지 이동·파비콘 파일 삭제",
+      "commit": "41c1335",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/41c1335c339b09dbc6066070749ee318320377ac"
+    },
+    {
+      "text": "프로젝트 카드를 맨 위로 올리고 N 로고를 원본 비율로 표시",
+      "commit": "5871e6c",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/5871e6c098c9e1200d6b15f2cba90d341712066c"
+    },
+    {
+      "text": "가입 링크 초대, 내 계정 비밀번호 변경, 주소록 추가",
+      "commit": "f81305b",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/f81305b31654c58bf869429fe2d971bc15e60279"
+    },
+    {
+      "text": "헤더·메뉴·푸터 아이콘을 청록 단색으로 통일",
+      "commit": "bdefb4f",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/bdefb4f61259d04caba48cd3028473cbbef30ab5"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

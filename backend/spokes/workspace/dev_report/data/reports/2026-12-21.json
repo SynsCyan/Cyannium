@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-21",
+  "title": "관리자 오피스 탭과 백엔드 헥사고날 구조",
+  "period": "12월 21일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "관리자 오피스 탭·메일 관리와 Resend 메일 전송 추가",
+      "commit": "8945602",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/8945602087765eba81a1fb7a429d88df68234155"
+    },
+    {
+      "text": "main.py에 남은 send-email 데코레이터 삭제",
+      "commit": "1b27ea7",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/1b27ea70a977692307ec480bff13025c0888ed3a"
+    },
+    {
+      "text": "백엔드를 spokes·shared 헥사고날 구조로 재구성",
+      "commit": "c6965d8",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/c6965d83cb4fff093d6638fca2a87ee6e86685da"
+    },
+    {
+      "text": "repository 파일명과 클래스명 오타 수정",
+      "commit": "ecc2d68",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/ecc2d685ddfcebf9cb162b6949a3416d912719ef"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-10",
+  "title": "백엔드 배포·사주 뼈대·타이타닉 모델 뼈대",
+  "period": "12월 10일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "Vercel 배포 시 backend 파일 삭제 및 multipart 의존성 누락 수정",
+      "commit": "c877a2e",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/c877a2eec53b444d22e9b51ccedc35f7b3fab107"
+    },
+    {
+      "text": "백엔드 주소 환경변수화 및 배포 도메인 CORS 허용",
+      "commit": "5bc886a",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/5bc886acf6d98d7a69ad7e3458762a85e46b5f94"
+    },
+    {
+      "text": "사주 백엔드 뼈대 추가 및 AGENTS.md 구조 문서 갱신",
+      "commit": "8846ad7",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/8846ad7be802b34e270d112b4b903dd771b2919c"
+    },
+    {
+      "text": "saju Vercel 배포 진입점 누락 수정",
+      "commit": "ddd1ef6",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/ddd1ef65f130a058d5d7090b5756c83c8271b232"
+    },
+    {
+      "text": "N 로고 이미지로 파비콘 추가",
+      "commit": "2c2bfff",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/2c2bfffff0f017a3263883639ab35e9f0969745e"
+    },
+    {
+      "text": "타이타닉 테스트 데이터 개수 0 고정 수정",
+      "commit": "0582e7a",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/0582e7aaa2673e2e3abc6fcc2c954da923a76d6d"
+    },
+    {
+      "text": "타이타닉 요약 키를 서비스에서 생성해 프론트와 일치",
+      "commit": "7ab6fe8",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/7ab6fe875f2295f54b4da0f063b7d73c089512f6"
+    },
+    {
+      "text": "타이타닉 Passenger·SurvivalStrategy 모델 뼈대와 ML 의존성 추가",
+      "commit": "b1893a7",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/b1893a75e27d1f07b3797c9c804f476f841ce319"
+    },
+    {
+      "text": "Passenger 생성자에 누락된 self 추가",
+      "commit": "38d50c7",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/38d50c7f46d2b03291970bbfc37b4c2654cbb837"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

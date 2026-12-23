@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-14",
+  "title": "피처 작업 페이지와 파일 업로드",
+  "period": "12월 14일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "피처 작업 페이지와 CSV·엑셀 업로드 저장 기능 추가",
+      "commit": "28b1b4c",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/28b1b4c5f1bffc9f00ea90245549a4a367c3a1be"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

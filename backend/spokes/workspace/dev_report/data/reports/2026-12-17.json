@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-17",
+  "title": "구글 로그인·관리자 화면·서울 지도",
+  "period": "12월 17일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "cn-mvc 기본 생성 위치를 backend로 변경",
+      "commit": "11d39cd",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/11d39cd29173d440ef0db7f5a0dcbe6b02bd12c7"
+    },
+    {
+      "text": "서울 CCTV·범죄·인구 모델과 경찰서 좌표 추출 추가",
+      "commit": "8532efd",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/8532efdcaabdf644b04b667ba48eb2d0f9883535"
+    },
+    {
+      "text": "구글 로그인과 로그아웃 추가",
+      "commit": "db90f93",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/db90f93431a35501db993e8a4375db5e96387cf6"
+    },
+    {
+      "text": "Vercel에서 저장 폴더 생성 때문에 백엔드가 멈추는 오류 수정",
+      "commit": "e96839c",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/e96839c084d9cc4803b4850d20d88aa219e12267"
+    },
+    {
+      "text": "관리자 화면과 로그인 기반 API 보호 추가",
+      "commit": "78bd1e9",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/78bd1e9832c0bc3bc0cf8826e8d216525a4ac6be"
+    },
+    {
+      "text": "범죄 검거 건수와 서울 구별 요약 CSV 추가",
+      "commit": "30ac4f0",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/30ac4f0a86f02af45534348a45cce291acce3bad"
+    },
+    {
+      "text": "메인 프로젝트 카드와 서울 지도 화면 추가",
+      "commit": "a7a8409",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/a7a840930aeb58ac1babe40e4312e1be5f8354a1"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

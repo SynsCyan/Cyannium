@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-15",
+  "title": "타이타닉 학습 전략과 생존 예측 화면",
+  "period": "12월 15일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "타이타닉 학습 전략과 성능 비교·생존 예측 화면 추가",
+      "commit": "d66c269",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/d66c269496befd76f90f4b5f6ba1434b2f1eb2cd"
+    },
+    {
+      "text": "data_download_service 파일 확장자 오타 수정",
+      "commit": "a466d36",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/a466d369a8f8d635ffdc36e4bf43bb65379a5c71"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

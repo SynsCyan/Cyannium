@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-08",
+  "title": "타이타닉 예제 시작",
+  "period": "12월 8일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "업데이트 (커밋 메시지에 설명 없음)",
+      "commit": "a7d0c60",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/a7d0c6041348a361d432100bb4f133f5f4937c41"
+    },
+    {
+      "text": "타이타닉",
+      "commit": "8259d35",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/8259d3553ecb7fe0e5c1600fed3386ae74d96173"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

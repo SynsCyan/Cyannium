@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09",
+  "title": "프론트를 Next.js로 옮기고 Vercel 설정",
+  "period": "12월 9일 하루 (커밋 기록으로 정리)",
+  "source": "git",
+  "done": [
+    {
+      "text": "Vite를 Next.js App Router·Zustand·shadcn으로 전환",
+      "commit": "3e793b4",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/3e793b4fbe380d20debe807db7db839a410fbccf"
+    },
+    {
+      "text": "Vercel 프레임워크를 Next.js로 지정",
+      "commit": "debe3ff",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/debe3ff5477f3fce96de9673ddcb26c1b7e62f63"
+    },
+    {
+      "text": "Vercel 업로드 제외 목록과 gitignore 추가",
+      "commit": "d6b0b0b",
+      "url": "https://github.com/SynsCyan/Cyannium/commit/d6b0b0b44babdaa98eeaeb6c31b052ef21a75687"
+    }
+  ],
+  "not_done": [],
+  "next": []
+}

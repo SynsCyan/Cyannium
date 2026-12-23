@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { AGENTS, profilesFor } from "./agents";
 import ControlBar from "./control-bar";
+import DevReportBoard from "./dev-report-board";
 import OfficeCanvas from "./office-canvas";
 import styles from "./office.module.css";
 import { SCENARIOS } from "./scenarios";
@@ -67,6 +68,7 @@ export default function AgentOffice() {
           onSelect={setSelection}
         />
       </div>
+      <DevReportBoard />
     </div>
   );
 }
