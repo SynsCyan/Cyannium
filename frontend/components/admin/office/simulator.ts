@@ -1,4 +1,4 @@
-import { AGENTS } from "./agents";
+import { AGENTS, isDeskOnly } from "./agents";
 import { SCENARIOS } from "./scenarios";
 import {
   STATUS_INFO,
@@ -12,6 +12,8 @@ import {
 } from "./types";
 
 const MAX_LOGS = 60;
+// 지시를 받는 에이전트
+const ORDER_AGENT_ID = "agent_pm";
 const CLOSED: Connection = { status: "closed", message: "" };
 
 export type OfficeState = {
@@ -22,6 +24,8 @@ export type OfficeState = {
   agents: Record<string, AgentState>;
   logs: LogEntry[];
   connection: Connection;
+  // PM에게 마지막으로 내린 지시
+  order: string | null;
   // SSE로 마지막에 받은 값. 스키마와 달라도 확인할 수 있게 그대로 둔다.
   lastPayload: unknown;
 };
@@ -35,6 +39,7 @@ export type OfficeAction =
   | { type: "toggle-speed" }
   | { type: "mode"; mode: OfficeMode; at: string }
   | { type: "edit"; agentId: string; patch: Partial<AgentState>; at: string }
+  | { type: "order"; order: string; at: string }
   | { type: "received"; payload: unknown; at: string }
   | { type: "connection"; connection: Connection; at: string };
 
@@ -58,11 +63,16 @@ function isSame(a: AgentState | undefined, b: AgentState): boolean {
   return a?.zone === b.zone && a.status === b.status && a.message === b.message;
 }
 
+// 책상에 고정된 에이전트는 어떤 구역이 들어와도 데스크에 둔다.
+function keepAtDesk(agent: AgentState): AgentState {
+  return isDeskOnly(agent.agent_id) && agent.zone !== "desk" ? { ...agent, zone: "desk" } : agent;
+}
+
 function scenarioAgents(step: number, at?: string): Record<string, AgentState> {
   return Object.fromEntries(
     AGENTS.map(({ id, role }) => [
       id,
-      {
+      keepAtDesk({
         agent_id: id,
         role,
         // 시나리오에 없는 에이전트는 대기실에 둔다.
@@ -72,7 +82,7 @@ function scenarioAgents(step: number, at?: string): Record<string, AgentState> {
           message: "대기 중",
         }),
         updated_at: at ?? null,
-      },
+      }),
     ])
   );
 }
@@ -81,7 +91,7 @@ function waitingAgents(): Record<string, AgentState> {
   return Object.fromEntries(
     AGENTS.map(({ id, role }) => [
       id,
-      { agent_id: id, role, zone: "lounge", status: "idle", message: "수신 대기" },
+      keepAtDesk({ agent_id: id, role, zone: "lounge", status: "idle", message: "수신 대기" }),
     ])
   );
 }
@@ -109,6 +119,7 @@ export function createOffice(mode: OfficeMode): OfficeState {
     agents: mode === "sse" ? waitingAgents() : scenarioAgents(0),
     logs: [],
     connection: CLOSED,
+    order: null,
     lastPayload: null,
   };
 }
@@ -176,16 +187,32 @@ export function officeReducer(
       const current = state.agents[action.agentId];
       // SSE 연동 중에는 서버가 보낸 상태만 보여 준다.
       if (!current || state.mode !== "simulation") return state;
-      const next = { ...current, ...action.patch, updated_at: action.at };
+      const next = keepAtDesk({ ...current, ...action.patch, updated_at: action.at });
       return {
         ...state,
         ...withAgents(state, { ...state.agents, [action.agentId]: next }, action.at),
       };
     }
+    case "order": {
+      if (state.mode !== "simulation") return state;
+      const pm: AgentState = {
+        ...state.agents[ORDER_AGENT_ID],
+        zone: "desk",
+        status: "working",
+        message: action.order,
+        connected_to: null,
+        updated_at: action.at,
+      };
+      return {
+        ...state,
+        order: action.order,
+        ...withAgents(state, { ...state.agents, [ORDER_AGENT_ID]: pm }, action.at),
+      };
+    }
     case "received": {
       if (state.mode !== "sse") return state;
-      const agent = parseAgentState(action.payload);
-      if (!agent) {
+      const parsed = parseAgentState(action.payload);
+      if (!parsed) {
         return {
           ...state,
           lastPayload: action.payload,
@@ -194,6 +221,7 @@ export function officeReducer(
           ]),
         };
       }
+      const agent = keepAtDesk(parsed);
       return {
         ...state,
         lastPayload: action.payload,

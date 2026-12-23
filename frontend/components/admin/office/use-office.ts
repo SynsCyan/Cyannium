@@ -48,6 +48,7 @@ export function useOffice() {
         dispatch({ type: "edit", agentId, patch: presetFor(status), at: now() }),
       edit: (agentId: string, patch: Partial<AgentState>) =>
         dispatch({ type: "edit", agentId, patch, at: now() }),
+      order: (order: string) => dispatch({ type: "order", order, at: now() }),
     }),
     []
   );

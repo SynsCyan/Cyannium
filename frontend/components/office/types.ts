@@ -8,16 +8,6 @@ export type TeamOffice = {
   me: number | null;
 };
 
-// /office/chat/messages 응답의 글 하나. 키는 backend/spokes/workspace/chat/.../schema/chat_schema.py와 일치해야 한다.
-export type ChatMessage = {
-  id: number;
-  created_at: string;
-  sender_id: number;
-  sender_name: string;
-  sender_nickname: string;
-  body: string;
-};
-
 // 본인이 고를 수 있는 상태. 접속하지 않은 사람은 offline으로 보여 준다.
 export const PRESENCE_STATUSES = ["online", "meeting", "away"] as const;
 export type PresenceStatus = (typeof PRESENCE_STATUSES)[number];

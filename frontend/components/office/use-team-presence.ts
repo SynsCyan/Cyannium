@@ -24,8 +24,6 @@ function readStatuses(channel: RealtimeChannel): Record<string, PresenceStatus> 
 export function useTeamPresence(channelName: string, me: number | null, status: PresenceStatus) {
   const [statuses, setStatuses] = useState<Record<string, PresenceStatus>>({});
   const [connected, setConnected] = useState(false);
-  // 새 채팅 글이 왔다는 신호를 받을 때마다 늘어난다. 글 내용은 백엔드에서 따로 받는다.
-  const [chatSignal, setChatSignal] = useState(0);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const statusRef = useRef(status);
 
@@ -45,9 +43,6 @@ export function useTeamPresence(channelName: string, me: number | null, status: 
       opened
         .on("presence", { event: "sync" }, () => {
           if (active) setStatuses(readStatuses(opened));
-        })
-        .on("broadcast", { event: "chat" }, () => {
-          if (active) setChatSignal((count) => count + 1);
         })
         .subscribe((state) => {
           if (!active) return;
@@ -72,5 +67,5 @@ export function useTeamPresence(channelName: string, me: number | null, status: 
     if (me !== null) void channelRef.current?.track({ status, at: Date.now() });
   }, [status, me]);
 
-  return { statuses, connected, chatSignal };
+  return { statuses, connected };
 }
