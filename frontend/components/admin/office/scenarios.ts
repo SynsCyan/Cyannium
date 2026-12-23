@@ -15,7 +15,7 @@ export type Scenario = {
 export const SCENARIOS: Scenario[] = [
   {
     title: "① 대기·준비",
-    description: "모두 Lounge에서 대기하고, PM이 새 작업을 확인합니다.",
+    description: "작업을 맡을 에이전트는 Lounge에서 대기하고, PM이 새 작업을 확인합니다.",
     agents: {
       agent_pm: { zone: "desk", status: "working", message: "새 작업 확인 중", tool: "Router" },
       agent_dev: { zone: "lounge", status: "idle", message: "대기 중" },

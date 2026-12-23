@@ -1,8 +1,8 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import AgentPanel from "./agent-panel";
 import { AgentShape } from "./agent-avatar";
 import type { AgentProfile } from "./agents";
-import { BUBBLE_FONT, VIEW, ZONE_RECTS, deskSeat, fitBubble, seatFor, type Seat } from "./layout";
+import { BUBBLE_FONT, VIEW, ZONE_RECTS, deskSeat, fitBubble, nameWidth, seatFor, type Seat } from "./layout";
 import { Desk, LoungeFurniture, MeetingFurniture } from "./office-furniture";
 import styles from "./office.module.css";
 import {
@@ -13,6 +13,7 @@ import {
   type Selection,
   type Zone,
 } from "./types";
+import type { Office } from "./use-office";
 
 type Placed = { profile: AgentProfile; agent: AgentState; seat: Seat };
 
@@ -103,7 +104,7 @@ function AgentMarker({
   onSelect: () => void;
 }) {
   const { color, label } = STATUS_INFO[agent.status];
-  const nameWidth = Math.max(44, profile.name.length * 7.2 + 14);
+  const labelWidth = nameWidth(profile.name);
   return (
     <g
       className={`${styles.mover} ${styles.agent} ${selected ? styles.selected : ""}`}
@@ -131,9 +132,9 @@ function AgentMarker({
       <StatusBadge status={agent.status} />
       <g transform={unscaledAt(29, seat)}>
         <rect
-          x={-nameWidth / 2}
+          x={-labelWidth / 2}
           y="-9"
-          width={nameWidth}
+          width={labelWidth}
           height="18"
           rx="9"
           fill="var(--card)"
@@ -182,23 +183,35 @@ function Bubble({ agent, seat }: { agent: AgentState; seat: Seat }) {
 
 export default function OfficeCanvas({
   profiles,
-  agents,
+  office,
   title,
   selection,
   onSelect,
+  openId,
+  onOpen,
 }: {
   profiles: AgentProfile[];
-  agents: Record<string, AgentState>;
+  office: Office;
   title: string;
   selection: Selection;
   onSelect: (selection: Selection) => void;
+  // 말풍선이 창으로 커진 에이전트
+  openId: string | null;
+  onOpen: (agentId: string | null) => void;
 }) {
-  const router = useRouter();
+  const { agents } = office.state;
   const placed = profiles.flatMap((profile, index): Placed[] => {
     const agent = agents[profile.id];
     if (!agent) return [];
     return [{ profile, agent, seat: seatFor(agent.zone, profile, index, profiles.length) }];
   });
+  const opened = placed.find(({ profile }) => profile.id === openId);
+
+  function closePanel() {
+    onOpen(null);
+    // 키보드로 쓰던 사람이 누르던 캐릭터로 돌아가게 한다.
+    document.querySelector<SVGElement>(`[data-agent="${openId}"]`)?.focus({ preventScroll: true });
+  }
 
   const furniture: Record<Zone, ReactNode> = {
     desk: profiles.map((profile, index) => (
@@ -215,84 +228,100 @@ export default function OfficeCanvas({
   };
 
   return (
-    // 좁은 화면에서는 글자가 너무 작아지지 않도록 옆으로 밀어서 본다.
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="오피스 평면도">
-      <svg
-        viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
-        className="border-border block h-auto w-full min-w-[680px] rounded-lg border select-none"
-      >
-        <defs>
-          <pattern id="office-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.2" fill="var(--floor-dot)" />
-          </pattern>
-        </defs>
-        <rect width={VIEW.width} height={VIEW.height} fill="var(--floor)" />
-        <rect width={VIEW.width} height={VIEW.height} fill="url(#office-dots)" />
+    // 좁은 화면에서는 글자가 너무 작아지지 않도록 옆으로 밀어서 본다. 위 여백은 윗줄 자리의 창이 잘리지 않게 한다.
+    <div className="-mt-10 overflow-x-auto pt-10" tabIndex={0} role="region" aria-label="오피스 평면도">
+      <div className="relative min-w-[680px]">
+        <svg
+          viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+          className="border-border block h-auto w-full rounded-lg border select-none"
+        >
+          <defs>
+            <pattern id="office-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.2" fill="var(--floor-dot)" />
+            </pattern>
+          </defs>
+          <rect width={VIEW.width} height={VIEW.height} fill="var(--floor)" />
+          <rect width={VIEW.width} height={VIEW.height} fill="url(#office-dots)" />
 
-        {ZONES.map((zone) => {
-          const { x, y, width, height } = ZONE_RECTS[zone];
-          const selected = selection.kind === "zone" && selection.zone === zone;
-          return (
-            <g
-              key={zone}
-              className={`${styles.zone} ${selected ? styles.selected : ""}`}
-              data-zone={zone}
-              aria-pressed={selected}
-              aria-label={`${ZONE_INFO[zone].name} ${ZONE_INFO[zone].label} 구역`}
-              {...pressable(() => onSelect({ kind: "zone", zone }))}
-            >
-              <rect
-                x={x}
-                y={y}
-                width={width}
-                height={height}
-                rx="14"
-                fill={`var(--zone-${zone})`}
-                stroke="var(--wall)"
-                strokeWidth="1.5"
-              />
-              <rect
-                className={styles.outline}
-                x={x + 3}
-                y={y + 3}
-                width={width - 6}
-                height={height - 6}
-                rx="11"
-                fill="none"
-                stroke={ACCENT}
-                strokeWidth="2"
-                strokeDasharray="6 4"
-              />
-              <text x={x + 20} y={y + 26} fontSize="15" fontWeight="700" fill="var(--foreground)">
-                {ZONE_INFO[zone].name}
-                <tspan fontWeight="500" fill="var(--muted-foreground)">
-                  {` · ${ZONE_INFO[zone].label}`}
-                </tspan>
-              </text>
-              {furniture[zone]}
-            </g>
-          );
-        })}
+          {ZONES.map((zone) => {
+            const { x, y, width, height } = ZONE_RECTS[zone];
+            const selected = selection.kind === "zone" && selection.zone === zone;
+            return (
+              <g
+                key={zone}
+                className={`${styles.zone} ${selected ? styles.selected : ""}`}
+                data-zone={zone}
+                aria-pressed={selected}
+                aria-label={`${ZONE_INFO[zone].name} ${ZONE_INFO[zone].label} 구역`}
+                {...pressable(() => {
+                  onSelect({ kind: "zone", zone });
+                  onOpen(null);
+                })}
+              >
+                <rect
+                  x={x}
+                  y={y}
+                  width={width}
+                  height={height}
+                  rx="14"
+                  fill={`var(--zone-${zone})`}
+                  stroke="var(--wall)"
+                  strokeWidth="1.5"
+                />
+                <rect
+                  className={styles.outline}
+                  x={x + 3}
+                  y={y + 3}
+                  width={width - 6}
+                  height={height - 6}
+                  rx="11"
+                  fill="none"
+                  stroke={ACCENT}
+                  strokeWidth="2"
+                  strokeDasharray="6 4"
+                />
+                <text x={x + 20} y={y + 26} fontSize="15" fontWeight="700" fill="var(--foreground)">
+                  {ZONE_INFO[zone].name}
+                  <tspan fontWeight="500" fill="var(--muted-foreground)">
+                    {` · ${ZONE_INFO[zone].label}`}
+                  </tspan>
+                </text>
+                {furniture[zone]}
+              </g>
+            );
+          })}
 
-        <Links placed={placed} />
-        {placed.map((item) => (
-          <AgentMarker
-            key={item.profile.id}
-            placed={item}
-            selected={
-              selection.kind === "agent" && selection.agentId === item.profile.id
-            }
-            onSelect={() => {
-              const { id, page } = item.profile;
-              if (page) router.push(page);
-              else onSelect({ kind: "agent", agentId: id });
-            }}
+          <Links placed={placed} />
+          {placed.map((item) => (
+            <AgentMarker
+              key={item.profile.id}
+              placed={item}
+              selected={
+                selection.kind === "agent" && selection.agentId === item.profile.id
+              }
+              onSelect={() => {
+                const { id, panel } = item.profile;
+                onSelect({ kind: "agent", agentId: id });
+                onOpen(panel ? id : null);
+              }}
+            />
+          ))}
+          {placed.map(
+            ({ profile, agent, seat }) =>
+              profile.id !== openId && <Bubble key={profile.id} agent={agent} seat={seat} />
+          )}
+        </svg>
+        {opened && (
+          <AgentPanel
+            key={opened.profile.id}
+            profile={opened.profile}
+            profiles={profiles}
+            seat={opened.seat}
+            office={office}
+            onClose={closePanel}
           />
-        ))}
-        {placed.map(({ profile, agent, seat }) => (
-          <Bubble key={profile.id} agent={agent} seat={seat} />
-        ))}
-      </svg>
+        )}
+      </div>
     </div>
   );
 }

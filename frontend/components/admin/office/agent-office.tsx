@@ -18,6 +18,7 @@ export default function AgentOffice() {
     kind: "agent",
     agentId: AGENTS[0].id,
   });
+  const [openId, setOpenId] = useState<string | null>(null);
   const profiles = profilesFor(state.agents);
   const simulating = state.mode === "simulation";
   const scenario = SCENARIOS[state.step];
@@ -50,13 +51,15 @@ export default function AgentOffice() {
             </p>
             <OfficeCanvas
               profiles={profiles}
-              agents={state.agents}
+              office={office}
               title={simulating ? scenario.title : "SSE 실시간"}
               selection={selection}
               onSelect={setSelection}
+              openId={openId}
+              onOpen={setOpenId}
             />
             <p className="text-muted-foreground text-xs">
-              에이전트나 구역을 누르면 상태 패널에 자세한 내용이 나옵니다.
+              에이전트나 구역을 누르면 상태 패널에 자세한 내용이 나옵니다. PM, Mail, Communicator, Game은 말풍선이 커지며 창이 열립니다.
             </p>
           </CardContent>
         </Card>

@@ -12,10 +12,7 @@ import {
 } from "@/components/ui/card";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { AgentAvatar } from "./office/agent-avatar";
-import { AGENTS } from "./office/agents";
 import { PERSONA_PAGES } from "./persona/persona-pages";
-
-const PERSONA_AGENT = AGENTS.find(({ id }) => id === "agent_persona");
 
 export default function AdminPersona() {
   if (!useRequireLogin()) return null;
@@ -26,11 +23,9 @@ export default function AdminPersona() {
         <AgentAvatar emblem="persona" className="size-10 shrink-0" />
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight">페르소나 관리</h1>
-          {PERSONA_AGENT && (
-            <p className="text-muted-foreground text-sm break-keep">
-              {PERSONA_AGENT.name} 에이전트 · {PERSONA_AGENT.duty}
-            </p>
-          )}
+          <p className="text-muted-foreground text-sm break-keep">
+            사주처럼 캐릭터가 응답하는 페르소나 페이지를 관리합니다.
+          </p>
         </div>
         <Button variant="ghost" size="sm" className="sm:ml-auto" asChild>
           <Link href="/admin">
