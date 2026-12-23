@@ -11,6 +11,7 @@ from spokes.workspace.office.adapter.inbound.api.v1.router.office_router import 
 from spokes.workspace.office.use_cases.interactors.office_interactor import OfficeInteractor
 from ......use_cases.interactors.chat_interactor import ChatInteractor
 from ......use_cases.ports.chat_repository_port import ChatGatewayError
+from .....outbound.repositories.chat_cipher import ChatCipher
 from .....outbound.repositories.supabase_chat_repository import SupabaseChatRepository
 from ..schema.chat_schema import ChatListSchema, ChatMessageSchema, ChatSendRequest
 
@@ -18,7 +19,8 @@ router = APIRouter(prefix="/office/chat")
 
 
 def get_interactor(office: OfficeInteractor = Depends(get_office)) -> ChatInteractor:
-    repository = SupabaseChatRepository(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY"))
+    cipher = ChatCipher(os.getenv("CHAT_ENCRYPTION_KEY"))
+    repository = SupabaseChatRepository(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY"), cipher)
     return ChatInteractor(repository, office, os.getenv("TEAM_API_KEYS", ""))
 
 
