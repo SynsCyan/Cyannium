@@ -1,9 +1,9 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import AgentPanel from "./agent-panel";
 import { AgentShape } from "./agent-avatar";
-import type { AgentProfile } from "./agents";
-import { BUBBLE_FONT, VIEW, ZONE_RECTS, deskSeat, fitBubble, nameWidth, seatFor, type Seat } from "./layout";
-import { Desk, LoungeFurniture, MeetingFurniture } from "./office-furniture";
+import { homeOf, type AgentProfile, type HomeZone } from "./agents";
+import { BUBBLE_FONT, VIEW, ZONE_RECTS, deskSeat, fitBubble, membersOf, nameWidth, seatFor, type Seat } from "./layout";
+import { Desk, LoungeFurniture, MeetingFurniture, Plant } from "./office-furniture";
 import styles from "./office.module.css";
 import {
   STATUS_INFO,
@@ -43,7 +43,7 @@ function unscaledAt(y: number, { scale }: Seat) {
 }
 
 function screenColor(agent: AgentState | undefined): string {
-  if (agent?.zone !== "desk" || agent.status === "idle") return "var(--screen-off)";
+  if (!agent || agent.zone !== homeOf(agent.agent_id) || agent.status === "idle") return "var(--screen-off)";
   return agent.status === "error" ? STATUS_INFO.error.color : "#2DD4BF";
 }
 
@@ -200,10 +200,10 @@ export default function OfficeCanvas({
   onOpen: (agentId: string | null) => void;
 }) {
   const { agents } = office.state;
-  const placed = profiles.flatMap((profile, index): Placed[] => {
+  const placed = profiles.flatMap((profile): Placed[] => {
     const agent = agents[profile.id];
     if (!agent) return [];
-    return [{ profile, agent, seat: seatFor(agent.zone, profile, index, profiles.length) }];
+    return [{ profile, agent, seat: seatFor(agent.zone, profile, profiles) }];
   });
   const opened = placed.find(({ profile }) => profile.id === openId);
 
@@ -213,16 +213,25 @@ export default function OfficeCanvas({
     document.querySelector<SVGElement>(`[data-agent="${openId}"]`)?.focus({ preventScroll: true });
   }
 
-  const furniture: Record<Zone, ReactNode> = {
-    desk: profiles.map((profile, index) => (
+  const desks = (zone: HomeZone) =>
+    membersOf(zone, profiles).map((profile, index, members) => (
       <Desk
         key={profile.id}
-        seat={deskSeat(index, profiles.length)}
+        seat={deskSeat(zone, index, members.length)}
         label={`${profile.name} ${profile.emblem === "pm" ? "지휘석" : "데스크"}`}
         wide={profile.emblem === "pm"}
         screen={screenColor(agents[profile.id])}
       />
-    )),
+    ));
+
+  const furniture: Record<Zone, ReactNode> = {
+    desk: desks("desk"),
+    orchestrator: (
+      <>
+        {desks("orchestrator")}
+        <Plant x={866} y={182} />
+      </>
+    ),
     meeting: <MeetingFurniture title={title} />,
     lounge: <LoungeFurniture />,
   };
