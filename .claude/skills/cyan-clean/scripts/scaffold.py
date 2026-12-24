@@ -45,9 +45,6 @@ PACKAGES: tuple[str, ...] = (
     "domain/vos",
 )
 
-# __init__.py 없이 만드는 데이터 폴더.
-DATA_DIR = "data"
-
 # __init__.py를 넣지 않는 폴더 이름.
 NO_INIT_DIRS = {"data", "controller", "__pycache__"}
 
@@ -127,13 +124,11 @@ def build_plan(target: Path, backend: Path) -> tuple[list[Path], dict[Path, str]
         path = target / relative
         files[path] = default_source(path)
 
-    # 패키지 폴더마다 빈 __init__.py (데이터·컨트롤러 폴더 제외)
+    # 패키지 폴더마다 빈 __init__.py (컨트롤러 폴더 제외)
     for directory in directories:
         if directory.name not in NO_INIT_DIRS:
             files.setdefault(directory / "__init__.py", "")
 
-    add_dir(target / DATA_DIR)
-    files[target / DATA_DIR / ".gitkeep"] = ""
     return directories, files
 
 

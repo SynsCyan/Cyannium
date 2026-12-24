@@ -28,7 +28,6 @@ backend/spokes/abc/
 │       ├── mappers/abc_mapper.py            AbcMapper
 │       ├── orm/abc_orm.py                   AbcOrm
 │       └── repositories/supabase_abc_repository.py  SupabaseAbcRepository
-├── data/.gitkeep                    데이터 파일 (__init__.py 없음)
 ├── domain/                          업무 규칙 (DDD)
 │   ├── constants/
 │   ├── entities/abc_entity.py               AbcEntity
@@ -43,7 +42,8 @@ backend/spokes/abc/
 ```
 
 - 모든 패키지 폴더에 빈 `__init__.py`를 만든다. `backend`부터 기능 폴더까지의 상위 폴더(`backend/spokes` 등)에도 만든다.
-- `data`와 `controller` 폴더에는 `__init__.py`를 넣지 않는다.
+- `data` 폴더는 만들지 않는다. 데이터 파일이 필요한 기능에만 직접 추가하고, 그때도 `__init__.py`는 넣지 않는다.
+- `controller` 폴더에는 `__init__.py`를 넣지 않는다.
 - 클래스가 있는 파일의 기본 내용:
 
   ```python
