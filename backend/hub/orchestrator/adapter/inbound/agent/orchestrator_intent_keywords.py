@@ -5,7 +5,12 @@ class OrchestratorIntentKeywords:
     """지시에 든 키워드로 담당 에이전트를 고른다. 여러 명에 해당하면 모두 고른다."""
 
     KEYWORDS = {
-        "agent_dev": ("dev", "api", "코드", "구현", "기능", "버그", "고쳐", "개발해", "리팩토링", "배포"),
+        "agent_architect": ("architect", "아키텍트", "아키텍처", "설계"),
+        "agent_dba": ("dba", "db", "sql", "데이터베이스", "테이블", "쿼리"),
+        "agent_operator": ("operator", "오퍼레이터", "운영", "모니터링", "장애"),
+        "agent_publisher": ("publisher", "퍼블리셔", "퍼블리싱", "마크업", "html", "css"),
+        "agent_devops": ("devops", "데브옵스", "배포", "인프라", "docker", "도커"),
+        "agent_dev": ("dev", "developer", "디벨로퍼", "api", "코드", "구현", "기능", "버그", "고쳐", "개발해", "리팩토링"),
         "agent_qa": ("qa", "테스트", "검증", "리뷰", "점검", "품질"),
         "agent_research": ("research", "리서치", "조사", "검색", "자료", "문서", "찾아", "요약"),
         "agent_mail": ("mail", "email", "메일", "수신함"),

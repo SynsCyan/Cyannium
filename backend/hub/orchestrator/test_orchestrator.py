@@ -39,6 +39,12 @@ class TestOrchestrator:
             ("지난밤 게임 개발  보고 정리해줘", ["agent_game"]),
             ("QA에게 맡겨줘", ["agent_qa"]),
             ("자료 조사해서 메일로 보내줘", ["agent_research", "agent_mail"]),
+            ("DB 테이블 설계해줘", ["agent_architect", "agent_dba"]),
+            ("디벨로퍼에게 맡겨줘", ["agent_dev"]),
+            ("버그 고쳐줘", ["agent_dev"]),
+            ("서버 배포해줘", ["agent_devops"]),
+            ("운영 장애 확인", ["agent_operator"]),
+            ("CSS 마크업 정리", ["agent_publisher"]),
             ("device 목록", []),
             ("안녕", []),
         ],
@@ -58,6 +64,13 @@ class TestOrchestrator:
         assert agents["agent_game"]["status"] == "working"
         assert agents["agent_game"]["connected_to"] == "agent_pm"
         assert agents["agent_pm"]["status"] == "done"
+
+    def test_only_pm_is_in_orchestrator_zone(self):
+        interactor = make_interactor()
+        for agents in (interactor.list_agents(), interactor.submit_order("DB 테이블과 메일 확인")):
+            zones = {agent["agent_id"]: agent["zone"] for agent in agents}
+            assert [agent_id for agent_id, zone in zones.items() if zone == "orchestrator"] == ["agent_pm"]
+        assert zones["agent_mail"] == zones["agent_dba"] == "desk"
 
     def test_unknown_order_is_reported(self):
         agents = {agent["agent_id"]: agent for agent in make_interactor().submit_order("안녕")}

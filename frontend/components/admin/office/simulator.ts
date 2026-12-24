@@ -1,4 +1,4 @@
-import { AGENTS, isDeskOnly } from "./agents";
+import { AGENTS, placeAtHome } from "./agents";
 import { SCENARIOS } from "./scenarios";
 import {
   STATUS_INFO,
@@ -65,16 +65,11 @@ function isSame(a: AgentState | undefined, b: AgentState): boolean {
   return a?.zone === b.zone && a.status === b.status && a.message === b.message;
 }
 
-// 책상에 고정된 에이전트는 어떤 구역이 들어와도 데스크에 둔다.
-function keepAtDesk(agent: AgentState): AgentState {
-  return isDeskOnly(agent.agent_id) && agent.zone !== "desk" ? { ...agent, zone: "desk" } : agent;
-}
-
 function scenarioAgents(step: number, at?: string): Record<string, AgentState> {
   return Object.fromEntries(
     AGENTS.map(({ id, role }) => [
       id,
-      keepAtDesk({
+      placeAtHome({
         agent_id: id,
         role,
         // 시나리오에 없는 에이전트는 대기실에 둔다.
@@ -93,7 +88,7 @@ function waitingAgents(): Record<string, AgentState> {
   return Object.fromEntries(
     AGENTS.map(({ id, role }) => [
       id,
-      keepAtDesk({ agent_id: id, role, zone: "lounge", status: "idle", message: "수신 대기" }),
+      placeAtHome({ agent_id: id, role, zone: "lounge", status: "idle", message: "수신 대기" }),
     ])
   );
 }
@@ -189,7 +184,7 @@ export function officeReducer(
       const current = state.agents[action.agentId];
       // SSE 연동 중에는 서버가 보낸 상태만 보여 준다.
       if (!current || state.mode !== "simulation") return state;
-      const next = keepAtDesk({ ...current, ...action.patch, updated_at: action.at });
+      const next = placeAtHome({ ...current, ...action.patch, updated_at: action.at });
       return {
         ...state,
         ...withAgents(state, { ...state.agents, [action.agentId]: next }, action.at),
@@ -199,7 +194,7 @@ export function officeReducer(
       if (state.mode !== "simulation") return state;
       const pm: AgentState = {
         ...state.agents[ORDER_AGENT_ID],
-        zone: "desk",
+        zone: "orchestrator",
         status: "working",
         message: action.order,
         connected_to: null,
@@ -215,7 +210,7 @@ export function officeReducer(
       if (state.mode !== "sse") return state;
       const assigned = action.payloads.flatMap((payload) => {
         const parsed = parseAgentState(payload);
-        return parsed ? [[parsed.agent_id, keepAtDesk(parsed)] as const] : [];
+        return parsed ? [[parsed.agent_id, placeAtHome(parsed)] as const] : [];
       });
       return {
         ...state,
@@ -236,7 +231,7 @@ export function officeReducer(
           ]),
         };
       }
-      const agent = keepAtDesk(parsed);
+      const agent = placeAtHome(parsed);
       return {
         ...state,
         lastPayload: action.payload,

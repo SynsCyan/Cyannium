@@ -1,4 +1,4 @@
-import type { Seat } from "./layout";
+import { ZONE_RECTS, type Seat } from "./layout";
 
 export const LINE = { stroke: "var(--furniture-line)", strokeWidth: 1.4 };
 
@@ -44,15 +44,18 @@ export function Plant({ x, y }: { x: number; y: number }) {
 }
 
 export function MeetingFurniture({ title }: { title: string }) {
+  const { x, y, width, height } = ZONE_RECTS.meeting;
   return (
     <>
-      <rect x="612" y="68" width="240" height="32" rx="7" fill="var(--furniture)" {...LINE} />
-      <text x="732" y="88.5" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--foreground)">
-        {title}
-      </text>
-      <rect x="684" y="138" width="96" height="172" rx="22" fill="var(--furniture)" {...LINE} />
-      <rect x="708" y="196" width="48" height="56" rx="8" fill="var(--floor)" {...LINE} strokeDasharray="3 3" />
-      <Plant x={866} y={334} />
+      <g transform={`translate(${x + width / 2} ${y})`}>
+        <rect x="-120" y="40" width="240" height="32" rx="7" fill="var(--furniture)" {...LINE} />
+        <text y="60.5" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--foreground)">
+          {title}
+        </text>
+        <rect x="-48" y="118" width="96" height="172" rx="22" fill="var(--furniture)" {...LINE} />
+        <rect x="-24" y="176" width="48" height="56" rx="8" fill="var(--floor)" {...LINE} strokeDasharray="3 3" />
+      </g>
+      <Plant x={x + width - 26} y={y + height - 26} />
     </>
   );
 }
@@ -70,7 +73,8 @@ export function Sofa({ x }: { x: number }) {
 
 export function LoungeFurniture() {
   return (
-    <>
+    // 안쪽 좌표는 대기실이 y=376에 있을 때를 기준으로 한다.
+    <g transform={`translate(0 ${ZONE_RECTS.lounge.y - 376})`}>
       <Sofa x={84} />
       <Sofa x={416} />
       <circle cx="375" cy="474" r="22" fill="var(--furniture)" {...LINE} />
@@ -86,6 +90,6 @@ export function LoungeFurniture() {
         </text>
       </g>
       <Plant x={869} y={508} />
-    </>
+    </g>
   );
 }

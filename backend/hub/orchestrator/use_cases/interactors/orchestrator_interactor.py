@@ -15,7 +15,12 @@ class OrchestratorInteractor(OrchestratorInputPort):
     # id와 역할은 프론트 components/admin/office/agents.ts와 일치해야 한다. (이름, 역할)
     AGENTS = {
         PM_ID: ("PM", "Orchestrator"),
-        "agent_dev": ("Dev", "Builder"),
+        "agent_architect": ("아키텍트", "Architect"),
+        "agent_dba": ("DBA", "Database Administrator"),
+        "agent_operator": ("오퍼레이터", "Operator"),
+        "agent_publisher": ("퍼블리셔", "Publisher"),
+        "agent_devops": ("데브옵스", "DevOps Engineer"),
+        "agent_dev": ("디벨로퍼", "Developer"),
         "agent_qa": ("QA", "Reviewer"),
         "agent_research": ("Research", "Researcher"),
         "agent_mail": ("Mail", "Mail Manager"),
@@ -51,12 +56,12 @@ class OrchestratorInteractor(OrchestratorInputPort):
     def _pm(self, order: str, assigned: list[str], now: str) -> dict:
         if not assigned:
             message = f"담당을 찾지 못했습니다. 더 자세히 지시해 주세요: {order}"
-            return self._state(self.PM_ID, "desk", "error", message, now)
+            return self._state(self.PM_ID, "orchestrator", "error", message, now)
         names = ", ".join(self.AGENTS[agent_id][0] for agent_id in assigned)
-        return self._state(self.PM_ID, "desk", "done", f"{names}에게 배정: {order}", now)
+        return self._state(self.PM_ID, "orchestrator", "done", f"{names}에게 배정: {order}", now)
 
     def _idle(self, agent_id: str, now: str | None = None) -> dict:
-        zone = "desk" if agent_id == self.PM_ID else "lounge"
+        zone = "orchestrator" if agent_id == self.PM_ID else "lounge"
         return self._state(agent_id, zone, "idle", "대기 중", now)
 
     def _state(
