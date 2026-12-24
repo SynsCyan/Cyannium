@@ -1,4 +1,3 @@
-class CareerDto:
-
+class MbtiVo:
     def __init__(self):
         pass
