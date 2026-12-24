@@ -1,4 +1,3 @@
-class SupabaseSajuRepository:
-
+class CareerVo:
     def __init__(self):
         pass
