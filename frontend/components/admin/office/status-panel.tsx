@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AgentAvatar } from "./agent-avatar";
-import { isDeskOnly, type AgentProfile } from "./agents";
+import { homeOf, isHomeOnly, type AgentProfile } from "./agents";
 import {
   STATUSES,
   STATUS_INFO,
@@ -95,7 +95,10 @@ function MessageForm({
 
 function AgentControls({ agent, office }: { agent: AgentState; office: Office }) {
   const { state, actions } = office;
-  const deskOnly = isDeskOnly(agent.agent_id);
+  const home = homeOf(agent.agent_id);
+  const homeOnly = isHomeOnly(agent.agent_id);
+  // 책상 구역은 자기 책상이 있는 곳만 고를 수 있다.
+  const zones = ZONES.filter((zone) => zone === home || zone === "meeting" || zone === "lounge");
   if (state.mode === "sse") {
     return (
       <p className="text-muted-foreground text-xs break-keep">
@@ -124,21 +127,21 @@ function AgentControls({ agent, office }: { agent: AgentState; office: Office })
       </Field>
       <Field label="구역 옮기기">
         <div className="grid grid-cols-3 gap-1.5">
-          {ZONES.map((zone) => (
+          {zones.map((zone) => (
             <Button
               key={zone}
               variant="outline"
               size="sm"
               className={CHOICE_CLASS}
               aria-pressed={agent.zone === zone}
-              disabled={deskOnly && zone !== "desk"}
+              disabled={homeOnly && zone !== home}
               onClick={() => actions.edit(agent.agent_id, { zone })}
             >
               {ZONE_INFO[zone].name}
             </Button>
           ))}
         </div>
-        {deskOnly && <p className="text-muted-foreground text-xs">이 에이전트는 항상 데스크에 있습니다.</p>}
+        {homeOnly && <p className="text-muted-foreground text-xs">이 에이전트는 항상 자기 자리에 있습니다.</p>}
       </Field>
       <Field label="메시지 바꾸기">
         {/* 메시지가 다른 이유로 바뀌면 입력칸도 새 메시지로 다시 시작한다. */}

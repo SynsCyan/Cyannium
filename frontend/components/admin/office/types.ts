@@ -1,5 +1,5 @@
 // 키와 값은 backend/hub/orchestrator/.../schema/orchestrator_schema.py와 일치해야 한다.
-export const ZONES = ["desk", "meeting", "lounge"] as const;
+export const ZONES = ["desk", "orchestrator", "meeting", "lounge"] as const;
 export const STATUSES = [
   "idle",
   "working",
@@ -51,6 +51,11 @@ export const ZONE_INFO: Record<
     name: "Desk",
     label: "작업실",
     role: "코드 작성, 조사, 계획 수립처럼 각자 맡은 일을 하는 곳",
+  },
+  orchestrator: {
+    name: "Orchestrator",
+    label: "지휘실",
+    role: "PM이 지시를 받아 담당을 정하는 곳",
   },
   meeting: {
     name: "Meeting",

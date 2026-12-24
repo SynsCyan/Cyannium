@@ -11,7 +11,7 @@ class OrderSchema(BaseModel):
 class OrchestratorSchema(BaseModel):
     agent_id: str
     role: str
-    zone: Literal["desk", "meeting", "lounge"]
+    zone: Literal["desk", "orchestrator", "meeting", "lounge"]
     status: Literal["idle", "working", "reviewing", "done", "error"]
     message: str
     tool: str | None = None
