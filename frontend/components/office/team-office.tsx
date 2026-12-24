@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { authFetch } from "@/lib/auth-fetch";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { useAuthStore } from "@/stores/auth-store";
+import TeamChat from "./team-chat";
 import TeamOfficeMap from "./team-office-map";
 import {
   PRESENCE_STATUSES,
@@ -31,7 +32,11 @@ function Dot({ status }: { status: SeatStatus }) {
 function OfficeView({ office }: { office: TeamOfficeData }) {
   const isAdmin = useAuthStore((state) => state.isAdmin);
   const [status, setStatus] = useState<PresenceStatus>("online");
-  const { statuses, connected } = useTeamPresence(office.channel, office.me, status);
+  const { statuses, connected, messages, sendMessage } = useTeamPresence(
+    office.channel,
+    office.me,
+    status
+  );
   const statusOf = (id: number): SeatStatus => (connected && statuses[id]) || "offline";
   const present = office.members.filter(({ id }) => statusOf(id) !== "offline").length;
 
@@ -88,6 +93,16 @@ function OfficeView({ office }: { office: TeamOfficeData }) {
           </div>
         )}
       </div>
+
+      {office.me !== null && (
+        <TeamChat
+          me={office.me}
+          members={office.members}
+          messages={messages}
+          connected={connected}
+          onSend={sendMessage}
+        />
+      )}
     </>
   );
 }
