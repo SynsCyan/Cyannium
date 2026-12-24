@@ -24,7 +24,7 @@ const PROJECTS: Project[] = [
     tags: ["Python", "Folium", "공공데이터"],
   },
   {
-    href: "/saju",
+    href: "/persona",
     category: "규칙 기반 AI",
     title: ["AI는 나에 대해", "얼마나 알 수 있을까?"],
     description:
