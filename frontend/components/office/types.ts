@@ -8,6 +8,11 @@ export type TeamOffice = {
   me: number | null;
 };
 
+// 팀 채팅 글 하나. 이 화면에 있는 동안만 들고 있고 어디에도 저장하지 않는다.
+export type ChatMessage = { id: string; senderId: number; text: string; at: number };
+
+export const MAX_CHAT_LENGTH = 1000;
+
 // 본인이 고를 수 있는 상태. 접속하지 않은 사람은 offline으로 보여 준다.
 export const PRESENCE_STATUSES = ["online", "meeting", "away"] as const;
 export type PresenceStatus = (typeof PRESENCE_STATUSES)[number];

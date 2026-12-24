@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useReducer } from "react";
-import { STARTS_WITH_SSE, subscribeAgents } from "./agent-stream";
+import { STARTS_WITH_SSE, sendOrder, subscribeAgents } from "./agent-stream";
 import { createOffice, officeReducer, presetFor } from "./simulator";
 import type { AgentState, AgentStatus, OfficeMode } from "./types";
 
@@ -48,9 +48,17 @@ export function useOffice() {
         dispatch({ type: "edit", agentId, patch: presetFor(status), at: now() }),
       edit: (agentId: string, patch: Partial<AgentState>) =>
         dispatch({ type: "edit", agentId, patch, at: now() }),
-      order: (order: string) => dispatch({ type: "order", order, at: now() }),
+      // 시뮬레이션에서는 화면만 바꾸고, SSE 연동 중에는 서버의 PM에게 보낸다.
+      order: async (order: string) => {
+        if (mode === "simulation") {
+          dispatch({ type: "order", order, at: now() });
+          return;
+        }
+        const payloads = await sendOrder(order);
+        dispatch({ type: "assigned", order, payloads, at: now() });
+      },
     }),
-    []
+    [mode]
   );
 
   return { state, actions };

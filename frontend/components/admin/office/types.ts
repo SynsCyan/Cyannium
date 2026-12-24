@@ -1,4 +1,4 @@
-// 키와 값은 backend/admin/model/agent_state.py와 일치해야 한다.
+// 키와 값은 backend/hub/orchestrator/.../schema/orchestrator_schema.py와 일치해야 한다.
 export const ZONES = ["desk", "meeting", "lounge"] as const;
 export const STATUSES = [
   "idle",

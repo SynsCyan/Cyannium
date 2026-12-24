@@ -60,7 +60,7 @@ export default function AgentPanel({ profile, profiles, seat, office, onClose }:
   }, []);
 
   const contents: Record<NonNullable<AgentProfile["panel"]>, ReactNode> = {
-    order: <OrderForm disabled={state.mode !== "simulation"} onOrder={actions.order} />,
+    order: <OrderForm simulating={state.mode === "simulation"} onOrder={actions.order} />,
     mail: (
       <Button size="lg" className="w-full shrink-0" asChild>
         <Link href="/admin/mail">

@@ -40,6 +40,8 @@ export type OfficeAction =
   | { type: "mode"; mode: OfficeMode; at: string }
   | { type: "edit"; agentId: string; patch: Partial<AgentState>; at: string }
   | { type: "order"; order: string; at: string }
+  // 서버의 PM이 지시를 배정한 결과
+  | { type: "assigned"; order: string; payloads: unknown[]; at: string }
   | { type: "received"; payload: unknown; at: string }
   | { type: "connection"; connection: Connection; at: string };
 
@@ -207,6 +209,19 @@ export function officeReducer(
         ...state,
         order: action.order,
         ...withAgents(state, { ...state.agents, [ORDER_AGENT_ID]: pm }, action.at),
+      };
+    }
+    case "assigned": {
+      if (state.mode !== "sse") return state;
+      const assigned = action.payloads.flatMap((payload) => {
+        const parsed = parseAgentState(payload);
+        return parsed ? [[parsed.agent_id, keepAtDesk(parsed)] as const] : [];
+      });
+      return {
+        ...state,
+        order: action.order,
+        lastPayload: action.payloads,
+        ...withAgents(state, { ...state.agents, ...Object.fromEntries(assigned) }, action.at),
       };
     }
     case "received": {

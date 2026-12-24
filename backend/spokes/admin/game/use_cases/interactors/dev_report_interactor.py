@@ -1,13 +1,10 @@
 from collections.abc import Callable
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timezone
 
+from ...domain.constants.game_constants import MAX_TODO
+from ...domain.entities.game_entity import GameEntity
 from ..dtos.dev_report_dto import DevReportDto, ReportItemDto
 from ..ports.repository_activity_port import ActivityGatewayError, RepositoryActivityPort
-
-KST = timezone(timedelta(hours=9))
-START_TIME = time(18)
-END_TIME = time(7)
-MAX_TODO = 10
 
 
 class DevReportInteractor:
@@ -18,7 +15,7 @@ class DevReportInteractor:
         self.name = name
 
     def make_report(self, now: datetime) -> DevReportDto:
-        start, end = self.window(now)
+        start, end = GameEntity.report_window(now)
         since, until = self._utc(start), self._utc(end)
         unknown: list[str] = []
         commits = self._read("커밋", unknown, lambda: self.repository.list_commits(since, until))
@@ -49,7 +46,7 @@ class DevReportInteractor:
             elif state == "pending":
                 unknown.append("최신 커밋 검사(진행 중)")
 
-        bugs = [item for item in opened if self._is_bug(item)]
+        bugs = [item for item in opened if GameEntity.is_bug(item)]
         broken += [self._item("열린 버그", item) for item in bugs]
         todo = [
             self._item("검토할 PR" if "pull_request" in item else "이슈", item) for item in opened if item not in bugs
@@ -70,15 +67,6 @@ class DevReportInteractor:
         )
 
     @staticmethod
-    def window(now: datetime) -> tuple[datetime, datetime]:
-        """가장 최근에 끝난 밤. 아침 7시 전이면 그 전날 밤을 돌려준다."""
-        today = now.astimezone(KST)
-        end = datetime.combine(today.date(), END_TIME, KST)
-        if today < end:
-            end -= timedelta(days=1)
-        return datetime.combine(end.date() - timedelta(days=1), START_TIME, KST), end
-
-    @staticmethod
     def _utc(value: datetime) -> str:
         return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -90,10 +78,6 @@ class DevReportInteractor:
         except ActivityGatewayError as error:
             unknown.append(f"{label}({error})")
             return []
-
-    @staticmethod
-    def _is_bug(item: dict) -> bool:
-        return "pull_request" not in item and any(label["name"].lower() == "bug" for label in item.get("labels", []))
 
     @staticmethod
     def _item(kind: str, item: dict) -> ReportItemDto:
