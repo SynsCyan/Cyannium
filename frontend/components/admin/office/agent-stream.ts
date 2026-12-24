@@ -1,13 +1,16 @@
 import { authFetch } from "@/lib/auth-fetch";
 import type { Connection } from "./types";
 
-// 환경변수가 없으면 이 프로젝트 백엔드의 목 스트림을 쓴다.
+// 환경변수가 없으면 이 프로젝트 백엔드의 오케스트레이터 스트림을 쓴다.
 const DEFAULT_STREAM = "/admin/office/stream";
 const STREAM_URL = process.env.NEXT_PUBLIC_AGENT_SSE_URL?.trim() ?? "";
 
 // 주소를 지정해 두면 처음부터 SSE 연동으로 시작한다.
 export const STARTS_WITH_SSE = STREAM_URL !== "";
 
+const ORDER_PATH = "/admin/orchestrator/orders";
+// 서버가 연결을 정상으로 끝냈을 때 다시 연결하기까지 기다리는 시간
+const RENEW_MS = 1000;
 const MAX_RETRY_MS = 15_000;
 
 type Handlers = {
@@ -62,6 +65,24 @@ function failureMessage(status: number): string {
   return `SSE 주소를 열 수 없습니다. (${status})`;
 }
 
+// PM에게 지시를 보내고, 배정이 끝난 전체 상태를 받는다. 실패하면 화면에 보여 줄 문구로 Error를 던진다.
+export async function sendOrder(order: string): Promise<unknown[]> {
+  let response: Response;
+  try {
+    response = await authFetch(ORDER_PATH, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order }),
+    });
+  } catch {
+    throw new Error("백엔드 서버에 연결할 수 없습니다.");
+  }
+  const body: unknown = await response.json().catch(() => null);
+  if (response.ok && Array.isArray(body)) return body;
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  throw new Error(typeof detail === "string" ? detail : "지시를 보내지 못했습니다.");
+}
+
 // 구독을 시작하고, 끝낼 때 부를 함수를 돌려준다.
 export function subscribeAgents({ onPayload, onConnection }: Handlers): () => void {
   const controller = new AbortController();
@@ -69,8 +90,11 @@ export function subscribeAgents({ onPayload, onConnection }: Handlers): () => vo
 
   async function run() {
     let failures = 0;
+    // 서버는 연결을 주기적으로 끝낸다. 그때는 화면에 알리지 않고 조용히 다시 연결한다.
+    let renewing = false;
     while (!signal.aborted) {
-      onConnection({ status: "connecting", message: "SSE 연결 중" });
+      if (!renewing) onConnection({ status: "connecting", message: "SSE 연결 중" });
+      renewing = false;
       try {
         const response = await openStream(signal);
         if (response.status >= 400 && response.status < 500) {
@@ -83,11 +107,17 @@ export function subscribeAgents({ onPayload, onConnection }: Handlers): () => vo
           await readEvents(response.body, (data) => {
             if (signal.aborted) return;
             failures = 0;
+            renewing = true;
             onPayload(parseJson(data));
           });
+          if (renewing) {
+            await new Promise((resolve) => setTimeout(resolve, RENEW_MS));
+            continue;
+          }
         }
       } catch {
         // 연결이 끊긴 경우다. 아래에서 잠시 기다렸다가 다시 연결한다.
+        renewing = false;
       }
       if (signal.aborted) return;
       onConnection({ status: "retrying", message: "SSE 연결이 끊겨 다시 연결합니다." });

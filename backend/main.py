@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
+from hub.orchestrator.adapter.inbound.api.v1.router.orchestrator_router import router as orchestrator_router
 from shared.auth.adapter.inbound.api.v1.router.auth_router import router as auth_router
 from shared.auth.use_cases.interactors.auth_interactor import require_user
 from spokes.launcher.feature.adapter.inbound.api.v1.router.feature_router import router as feature_router
@@ -56,6 +57,7 @@ app.include_router(contact_router)
 app.include_router(member_router)
 app.include_router(game_router)
 app.include_router(office_router)
+app.include_router(orchestrator_router)
 
 
 resend.api_key = os.getenv("RESEND_API_KEY")
